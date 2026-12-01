@@ -1,0 +1,100 @@
+/*
+ * Βασικό στυλ της εφαρμογής. Τα χρώματα είναι τα ίδια με το Figma (Design page).
+ * Στη JavaFX οι ιδιότητες CSS ξεκινούν με -fx-. Τα "-primary" κ.λπ. είναι μεταβλητές
+ * (looked-up colors): τις ορίζουμε μία φορά στο .root και τις χρησιμοποιούμε παντού.
+ */
+.root {
+    -primary: #1B4F8A;
+    -text: #1A1A1A;
+    -text-secondary: #5F6368;
+    -success: #1E7D32;
+    -warning: #A15C00;
+    -error: #C62828;
+    -surface: #F2F4F8;
+    -border: #C9CED6;
+
+    -fx-font-size: 17px;           /* Body 17 */
+    -fx-text-fill: -text;
+    -fx-background-color: white;
+}
+
+.screen { -fx-background-color: white; }
+
+.label { -fx-text-fill: -text; }
+
+/* Τυπογραφία (text styles του Figma) */
+.title   { -fx-font-size: 28px; -fx-font-weight: bold; }
+.heading { -fx-font-size: 20px; -fx-font-weight: bold; }
+.label-secondary { -fx-font-size: 15px; -fx-text-fill: -text-secondary; }
+.timer   { -fx-font-size: 56px; -fx-font-weight: bold; }
+
+/* Κουμπιά: ύψος τουλάχιστον 48px (μεγάλοι στόχοι αφής, Fitts) */
+.button {
+    -fx-font-size: 18px;
+    -fx-min-height: 48px;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+}
+.button.primary {
+    -fx-background-color: -primary;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.button.secondary {
+    -fx-background-color: white;
+    -fx-border-color: -primary;
+    -fx-border-width: 2;
+    -fx-text-fill: -primary;
+    -fx-font-weight: bold;
+}
+.button.link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -primary;
+    -fx-padding: 0;
+    -fx-min-height: 32px;
+}
+.button:focused { -fx-border-color: -primary; -fx-border-width: 2; }
+
+/* Πεδία κειμένου, και κατάσταση λάθους (frame 2b) */
+.text-field {
+    -fx-font-size: 18px;
+    -fx-min-height: 52px;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: -border;
+    -fx-background-color: white;
+}
+.text-field:focused { -fx-border-color: -primary; -fx-border-width: 2; }
+.text-field.error   { -fx-border-color: -error;   -fx-border-width: 2; }
+.error-text { -fx-text-fill: -error; -fx-font-size: 15px; }
+.success-text { -fx-text-fill: -success; -fx-font-size: 15px; }
+
+/* Κάρτα (ζώνη, σύνοψη) */
+.card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+}
+
+/* Πρόβλεψη: το χρώμα συνοδεύεται πάντα από κείμενο και ποσοστό */
+.forecast-high   { -fx-text-fill: -success; }
+.forecast-medium { -fx-text-fill: -warning; }
+.forecast-low    { -fx-text-fill: -error; }
+
+/* Κάτω μπάρα πλοήγησης */
+.bottom-bar {
+    -fx-background-color: white;
+    -fx-border-color: -border transparent transparent transparent;
+    -fx-padding: 4 8 12 8;
+}
+.tab-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 15px;
+    -fx-min-height: 56px;
+}
+.tab-button.selected {
+    -fx-text-fill: -primary;
+    -fx-font-weight: bold;
+}
