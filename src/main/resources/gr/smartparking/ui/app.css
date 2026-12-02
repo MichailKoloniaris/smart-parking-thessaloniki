@@ -34,6 +34,8 @@
     -fx-min-height: 48px;
     -fx-background-radius: 12;
     -fx-border-radius: 12;
+    -fx-border-color: transparent;   /* το περίγραμμα υπάρχει πάντα (διάφανο), */
+    -fx-border-width: 2;             /* ώστε στο focus να αλλάζει μόνο το χρώμα και όχι το μέγεθος */
     -fx-cursor: hand;
 }
 .button.primary {
@@ -54,7 +56,7 @@
     -fx-padding: 0;
     -fx-min-height: 32px;
 }
-.button:focused { -fx-border-color: -primary; -fx-border-width: 2; }
+.button:focused { -fx-border-color: -primary; }
 
 /* Πεδία κειμένου, και κατάσταση λάθους (frame 2b) */
 .text-field {
@@ -94,9 +96,12 @@
     -fx-font-size: 15px;
     -fx-min-height: 56px;
 }
+.tab-button:focused { -fx-border-color: transparent; }   /* η επιλογή φαίνεται ήδη με χρώμα + έντονα */
 .tab-button.selected {
     -fx-text-fill: -primary;
     -fx-font-weight: bold;
+    -fx-border-color: -primary;      /* ίδιο πάχος (2px) με τα υπόλοιπα, άρα δεν αλλάζει μέγεθος */
+    -fx-background-color: #E8EEF6;   /* απαλό μπλε φόντο στο επιλεγμένο tab */
 }
 
 /* ---------- Οθόνη 1: Αναζήτηση ---------- */

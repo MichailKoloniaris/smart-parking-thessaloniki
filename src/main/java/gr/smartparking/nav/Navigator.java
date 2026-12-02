@@ -46,8 +46,12 @@ public final class Navigator {
             if (screen.tabLabel() == null) continue;
             Button tab = new Button(screen.tabLabel());
             tab.getStyleClass().add("tab-button");
+            // Ίδιο πλάτος και για τα 3 κουμπιά, ανεξάρτητα από το μήκος του κειμένου
+            // (αλλιώς το έντονο κείμενο του επιλεγμένου tab τα μετακινεί λίγο).
+            tab.setMinWidth(0);
+            tab.setPrefWidth(0);
             tab.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(tab, Priority.ALWAYS);   // τα 3 κουμπιά μοιράζονται το πλάτος
+            HBox.setHgrow(tab, Priority.ALWAYS);
             tab.setOnAction(e -> goTo(screen));
             tabButtons.put(screen, tab);
             bottomBar.getChildren().add(tab);
