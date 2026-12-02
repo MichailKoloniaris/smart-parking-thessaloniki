@@ -1,8 +1,5 @@
 package gr.smartparking.ui;
 
-import gr.smartparking.data.DataStore;
-import gr.smartparking.data.ForecastLevel;
-import gr.smartparking.data.OccupancyData;
 import gr.smartparking.nav.Navigator;
 import gr.smartparking.nav.Screen;
 import javafx.geometry.Insets;
@@ -12,7 +9,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-import java.time.DayOfWeek;
 
 /**
  * ΠΡΟΣΩΡΙΝΕΣ οθόνες, μόνο για να δοκιμάσουμε την πλοήγηση από την πρώτη μέρα.
@@ -21,20 +17,6 @@ import java.time.DayOfWeek;
 public final class Placeholders {
 
     private Placeholders() { }
-
-    public static Parent search() {
-        VBox box = screen("Βρες θέση", "Προσωρινή οθόνη. Την Τετάρτη εδώ μπαίνουν οι κάρτες ζωνών με την πρόβλεψη.");
-        // Μικρή απόδειξη ότι τα δεδομένα πρόβλεψης δουλεύουν (ζώνες με βάση το id, γιατί το Zone είναι ακόμα σκελετός).
-        OccupancyData occ = DataStore.get().getOccupancy();
-        for (String id : new String[]{"TSI", "KOR", "LAD", "PAR"}) {
-            int p = occ.chanceOfSpace(id, DayOfWeek.TUESDAY, 14);
-            Label line = new Label(id + "  Τρίτη 14:00  " + p + "%  " + ForecastLevel.of(p).text());
-            line.getStyleClass().addAll("label-secondary", ForecastLevel.of(p).styleClass());
-            box.getChildren().add(line);
-        }
-        box.getChildren().add(flowButton("Κράτηση (δοκιμή ροής)", Screen.BOOKING));
-        return box;
-    }
 
     public static Parent summary() {
         VBox box = screen("Σύνοψη", "Προσωρινή οθόνη. Την Πέμπτη, μετά τη φόρμα κράτησης.");

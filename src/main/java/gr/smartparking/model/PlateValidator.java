@@ -1,19 +1,17 @@
 package gr.smartparking.model;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
- * ΔΙΚΟ ΣΟΥ ΚΟΜΜΑΤΙ (Τετάρτη 2/12). Αυτό είναι το "validation" που βαθμολογείται.
- *
- * Ελληνική πινακίδα αυτοκινήτου: 3 γράμματα, παύλα, 4 ψηφία (1000-9999), π.χ. ΝΖΚ-1234.
+ * Έλεγχος ελληνικής πινακίδας αυτοκινήτου: 3 γράμματα, παύλα, 4 ψηφία (1000-9999), π.χ. ΝΖΚ-1234.
  * Στις πινακίδες χρησιμοποιούνται μόνο τα 14 γράμματα που μοιάζουν με λατινικά:
  *     Α Β Ε Ζ Η Ι Κ Μ Ν Ο Ρ Τ Υ Χ
- * (γι' αυτό το Θ, το Λ, το Σ κ.λπ. είναι λάθος).
  *
- * Φιλικό προς τον χρήστη (αρχή «συγχωρεί τα λάθη»):
- *   - δέχεται πεζά, κενά, χωρίς παύλα:       "νζκ 1234"  ->  σωστό
- *   - δέχεται λατινικό πληκτρολόγιο:         "NZK-1234"  ->  σωστό (N->Ν, Z->Ζ, K->Κ)
- *
- * Τα μηνύματα είναι έτοιμα παρακάτω (τα ίδια με το Figma). Εσύ γράφεις τη λογική.
- * Τρέξε το PlateValidatorTest μέχρι να βγει πράσινο.
+ * Φιλικό προς τον χρήστη (αρχή «συγχωρεί τα λάθη» / πρόληψη σφαλμάτων):
+ *   - δέχεται πεζά, κενά, χωρίς παύλα:   "νζκ 1234" -> σωστό
+ *   - δέχεται λατινικό πληκτρολόγιο:     "NZK-1234" -> σωστό (N->Ν, Z->Ζ, K->Κ)
+ * Τα μηνύματα λάθους λένε τι φταίει ΚΑΙ δίνουν παράδειγμα (Nielsen: βοήθεια στην ανάκαμψη από λάθη).
  */
 public final class PlateValidator {
 
@@ -27,35 +25,65 @@ public final class PlateValidator {
     public static final String MSG_BAD_LETTER =
             "Το γράμμα «%s» δεν υπάρχει σε πινακίδες. Επιτρέπονται: Α Β Ε Ζ Η Ι Κ Μ Ν Ο Ρ Τ Υ Χ.";
 
+    /** Τα λατινικά γράμματα και τα αντίστοιχα ελληνικά, στην ίδια σειρά. */
+    private static final String LATIN = "ABEZHIKMNOPTYX";
+    private static final String GREEK = "ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ";
+
+    /** 3 γράμματα, προαιρετικά κενό ή παύλα, 4 ψηφία. Οι παρενθέσεις είναι "ομάδες" που κρατάμε. */
+    private static final Pattern LOOSE = Pattern.compile("(\\p{L}{3})[ -]?(\\d{4})");
+    /** Η τελική σωστή μορφή: 3 γράμματα, παύλα, 4 ψηφία με πρώτο από 1 έως 9. */
+    private static final Pattern STRICT = Pattern.compile("\\p{L}{3}-[1-9]\\d{3}");
+
     private PlateValidator() { }
 
     /**
-     * TODO 1: καθάρισε ό,τι έγραψε ο χρήστης:
-     *   null -> ""
-     *   κενά στην αρχή/τέλος έξω, κεφαλαία,
-     *   λατινικά γράμματα -> τα ελληνικά που μοιάζουν (A->Α, B->Β, E->Ε, Z->Ζ, H->Η, I->Ι, K->Κ,
-     *                         M->Μ, N->Ν, O->Ο, P->Ρ, T->Τ, Y->Υ, X->Χ),
-     *   αν είναι 3 γράμματα και 4 ψηφία (με ή χωρίς κενό/παύλα), γράψ' τα ως "ΝΖΚ-1234".
+     * Καθαρίζει ό,τι έγραψε ο χρήστης: κενά έξω, κεφαλαία, λατινικά -> ελληνικά,
+     * και αν έχει σχήμα πινακίδας, το γράφει ως "ΝΖΚ-1234".
      * Παράδειγμα: "  nzk 1234 " -> "ΝΖΚ-1234"
      */
     public static String normalize(String input) {
-        return input;
+        if (input == null) {
+            return "";
+        }
+        String upper = input.trim().toUpperCase();
+
+        StringBuilder sb = new StringBuilder();
+        for (char c : upper.toCharArray()) {
+            int i = LATIN.indexOf(c);
+            sb.append(i >= 0 ? GREEK.charAt(i) : c);
+        }
+        String text = sb.toString();
+
+        Matcher m = LOOSE.matcher(text);
+        if (m.matches()) {
+            return m.group(1) + "-" + m.group(2);
+        }
+        return text;
     }
 
-    /**
-     * TODO 2: επιστρέφει null αν η πινακίδα είναι σωστή, αλλιώς το μήνυμα λάθους.
-     * Σειρά ελέγχων:
-     *   1. κενή                                   -> MSG_EMPTY
-     *   2. δεν έχει μορφή "3 γράμματα + 4 ψηφία"
-     *      (ή το πρώτο ψηφίο είναι 0)             -> MSG_FORMAT
-     *   3. κάποιο γράμμα δεν επιτρέπεται           -> MSG_BAD_LETTER με το πρώτο λάθος γράμμα
-     * Hint: κάλεσε πρώτα normalize(). Για το 2 ένα regex με \p{L} (οποιοδήποτε γράμμα) και \d.
-     */
+    /** Επιστρέφει null αν η πινακίδα είναι σωστή, αλλιώς το μήνυμα λάθους για τον χρήστη. */
     public static String validate(String input) {
+        String plate = normalize(input);
+
+        // 1. κενό
+        if (plate.isEmpty()) {
+            return MSG_EMPTY;
+        }
+        // 2. λάθος σχήμα (λίγα/πολλά γράμματα ή ψηφία, ή πρώτο ψηφίο 0)
+        if (!STRICT.matcher(plate).matches()) {
+            return MSG_FORMAT;
+        }
+        // 3. γράμμα που δεν υπάρχει σε πινακίδες (π.χ. Θ, Λ, Σ)
+        for (int i = 0; i < 3; i++) {
+            char c = plate.charAt(i);
+            if (GREEK.indexOf(c) < 0) {
+                return String.format(MSG_BAD_LETTER, String.valueOf(c));
+            }
+        }
         return null;
     }
 
-    /** Βολική μέθοδος: true αν validate() δεν βρήκε λάθος. (Έτοιμη, δεν χρειάζεται αλλαγή.) */
+    /** Βολική μέθοδος: true αν validate() δεν βρήκε λάθος. */
     public static boolean isValid(String input) {
         return validate(input) == null;
     }

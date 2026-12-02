@@ -9,6 +9,7 @@ module gr.smartparking {
     // Το FXMLLoader δημιουργεί τους controllers με reflection,
     // γι' αυτό πρέπει να "ανοίξουμε" το πακέτο τους στο javafx.fxml.
     opens gr.smartparking.ui to javafx.fxml;
+    opens gr.smartparking.model;
 
     exports gr.smartparking;
 }
