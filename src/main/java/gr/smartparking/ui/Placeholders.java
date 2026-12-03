@@ -18,14 +18,6 @@ public final class Placeholders {
 
     private Placeholders() { }
 
-    public static Parent summary() {
-        VBox box = screen("Σύνοψη", "Προσωρινή οθόνη. Την Πέμπτη, μετά τη φόρμα κράτησης.");
-        box.getChildren().addAll(
-                flowButton("Πληρωμή και έναρξη (δοκιμή ροής)", Screen.ACTIVE),
-                backButton(Screen.BOOKING));
-        return box;
-    }
-
     public static Parent history() {
         return screen("Ιστορικό", "Προσωρινή οθόνη. Την Παρασκευή, λίστα με τις προηγούμενες σταθμεύσεις.");
     }

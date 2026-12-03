@@ -31,6 +31,7 @@ public final class DataStore {
 
     private Zone selectedZone;
     private ParkingSession currentSession;
+    private String paymentMethod = "Κάρτα •••• 4821";
 
     private DataStore() {
         // Πραγματικοί δρόμοι με θέσεις επισκεπτών (λευκές γραμμές) του συστήματος
@@ -94,4 +95,8 @@ public final class DataStore {
 
     public ParkingSession getCurrentSession() { return currentSession; }
     public void setCurrentSession(ParkingSession session) { this.currentSession = session; }
+
+    /** Ο τρόπος πληρωμής που διάλεξε ο χρήστης στην Κράτηση (φαίνεται στη Σύνοψη). */
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
 }

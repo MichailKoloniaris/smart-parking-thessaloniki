@@ -151,3 +151,46 @@
 .bar-high   > .bar { -fx-background-color: -success; }
 .bar-medium > .bar { -fx-background-color: -warning; }
 .bar-low    > .bar { -fx-background-color: -error; }
+
+/* ---------- Οθόνη 2: Κράτηση (κουμπιά διάρκειας) ---------- */
+.toggle-button {
+    -fx-font-size: 18px;
+    -fx-min-height: 52px;
+    -fx-max-width: Infinity;
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: -primary;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-text-fill: -primary;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.toggle-button:selected {
+    -fx-background-color: -primary;
+    -fx-text-fill: white;
+}
+.toggle-button:disabled { -fx-opacity: 0.4; }
+
+/* ---------- Οθόνη 3: Σύνοψη ---------- */
+.summary-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+}
+.label-secondary-body { -fx-text-fill: -text-secondary; }
+.value { -fx-font-weight: bold; }
+.total-label { -fx-font-weight: bold; }
+.divider { -fx-min-height: 1; -fx-max-height: 1; -fx-background-color: -border; }
+
+/* ---------- Οθόνη 4: Ενεργή (για το δικό σου active.fxml) ---------- */
+.banner-success {
+    -fx-background-color: #E8F2E9;
+    -fx-border-color: -success;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16 14 16;
+}
+.banner-success .label { -fx-text-fill: -success; -fx-font-weight: bold; }
