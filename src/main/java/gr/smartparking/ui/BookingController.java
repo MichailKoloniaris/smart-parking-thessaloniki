@@ -1,11 +1,16 @@
 package gr.smartparking.ui;
 
+import gr.smartparking.data.DataStore;
+import gr.smartparking.model.ParkingSession;
+import gr.smartparking.model.PlateValidator;
+import gr.smartparking.model.Zone;
+import gr.smartparking.nav.Navigator;
+import gr.smartparking.nav.Screen;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.*;
+
+import java.time.LocalDateTime;
+import java.util.Locale;
 
 /**
  * ΔΙΚΟ ΣΟΥ ΚΟΜΜΑΤΙ: η λογική της οθόνης Κράτησης (booking.fxml).
@@ -30,27 +35,71 @@ public class BookingController {
     /** Καλείται αυτόματα μόλις φορτωθεί το booking.fxml. */
     @FXML
     private void initialize() {
-        // TODO 9: ζώνη από DataStore.get().getSelectedZone() -> zoneNameLabel / zoneInfoLabel
-        // TODO 9: επιλογές πληρωμής στο paymentBox, προεπιλογή η πρώτη
-        // TODO 9: 1 ώρα επιλεγμένη, απενεργοποίηση διαρκειών πάνω από zone.getMaxHours()
-        // TODO 9: listener στο durationGroup.selectedToggleProperty() -> updateCost()
+
+        Zone zone = DataStore.get().getSelectedZone();
+
+        zoneNameLabel.setText(zone.getName());
+        zoneInfoLabel.setText(String.format(Locale.forLanguageTag("el-GR"),
+                "Έως %d ώρες · %.2f€/ώρα", zone.getMaxHours(), zone.getPricePerHour()));
+
+        paymentBox.getItems().addAll("Κάρτα •••• 4821", "Apple Pay", "Υπόλοιπο λογαριασμού");
+        paymentBox.getSelectionModel().selectFirst();
+
+        oneHourButton.setSelected(true);
+        twoHoursButton.setDisable(zone.getMaxHours() < 2);
+        threeHoursButton.setDisable(zone.getMaxHours() < 3);
+
+        durationGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
+            if (newT == null) {
+                oldT.setSelected(true);   // να μην μένει καμία επιλογή αν ξαναπατηθεί το ίδιο
+            }
+            updateCost();
+        });
+        updateCost(); // αρχική τιμή
     }
 
-    // TODO 10: private int selectedHours()  και  private void updateCost()
+    private int selectedHours(){
+        Toggle selected = durationGroup.getSelectedToggle();
+        if (selected == twoHoursButton)   return 2;
+        if (selected == threeHoursButton) return 3;
+        return 1;
+    }
+
+    private void updateCost(){
+        Zone zone = DataStore.get().getSelectedZone();
+        double cost = selectedHours() * zone.getPricePerHour();
+        costLabel.setText(String.format(Locale.forLanguageTag("el-GR"), "%.2f€", cost));
+    }
 
     /** «Συνέχεια». */
     @FXML
     private void onContinue() {
-        // TODO 11: PlateValidator.validate(...)
-        //   λάθος -> plateField κόκκινο ("error"), plateErrorLabel με το μήνυμα ("error-text"), focus
-        //   σωστό -> new ParkingSession(...), DataStore.get().setCurrentSession(...),
-        //            DataStore.get().setPaymentMethod(paymentBox.getValue()),
-        //            Navigator.goTo(Screen.SUMMARY)
+        String error = PlateValidator.validate(plateField.getText());
+
+        if (error != null) {
+            // Λάθος πινακίδα: κόκκινο πλαίσιο και μήνυμα
+            if (!plateField.getStyleClass().contains("error")) {
+                plateField.getStyleClass().add("error");
+            }
+            plateErrorLabel.setText(error);
+            plateErrorLabel.getStyleClass().setAll("label", "error-text");
+            plateField.requestFocus();
+            return;
+        }
+
+        // Σωστή πινακίδα: φτιάχνουμε τη στάθμευση και πάμε στη Σύνοψη
+        Zone zone = DataStore.get().getSelectedZone();
+        String plate = PlateValidator.normalize(plateField.getText());
+        ParkingSession session = new ParkingSession(zone, plate, selectedHours(), LocalDateTime.now());
+
+        DataStore.get().setCurrentSession(session);
+        DataStore.get().setPaymentMethod(paymentBox.getValue());
+        Navigator.goTo(Screen.SUMMARY);
     }
 
     /** «← Πίσω». */
     @FXML
     private void onBack() {
-        // TODO 12: Navigator.goTo(Screen.SEARCH)
+        Navigator.goTo(Screen.SEARCH);
     }
 }
