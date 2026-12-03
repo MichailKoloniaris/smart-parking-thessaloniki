@@ -33,15 +33,48 @@ public final class DataStore {
     private ParkingSession currentSession;
 
     private DataStore() {
-        // Δημοτικές ζώνες στο κέντρο της Θεσσαλονίκης (ενδεικτικές τιμές).
-        //    id     μοτίβο               όνομα           λεπτά  μέγ.ώρες  €/ώρα  ΑμεΑ   EV
-        addZone("TSI", Profile.COMMERCIAL, "Τσιμισκή",        5,  2, 1.20, true,  false);
-        addZone("ARI", Profile.COMMERCIAL, "Αριστοτέλους",    3,  2, 1.20, true,  false);
-        addZone("KOR", Profile.COMMERCIAL, "Π. Κορομηλά",     4,  3, 1.00, true,  false);
-        addZone("EGN", Profile.COMMERCIAL, "Εγνατία",         6,  4, 0.80, false, false);
-        addZone("LAD", Profile.NIGHTLIFE,  "Λαδάδικα",        9,  3, 1.00, false, true);
-        addZone("VAL", Profile.NIGHTLIFE,  "Βαλαωρίτου",      7,  3, 1.00, false, false);
-        addZone("PAR", Profile.WATERFRONT, "Νέα Παραλία",    10,  4, 0.80, true,  true);
+        // Πραγματικοί δρόμοι με θέσεις επισκεπτών (λευκές γραμμές) του συστήματος
+        // ελεγχόμενης στάθμευσης THESi του Δήμου Θεσσαλονίκης.
+        // Πηγές: thesi.gr/perioxes-efarmogis και η επίσημη λίστα οδών (2017).
+        // Πραγματικοί κανόνες: 1,70 €/ώρα, έως 4 ώρες στον ίδιο τομέα.
+        // Τα λεπτά με τα πόδια, ΑμεΑ και EV είναι ενδεικτικά (προσομοίωση).
+        //    id     μοτίβο               όνομα                            λεπτά μέγ.ώρες €/ώρα ΑμεΑ   EV
+
+        // Α΄ Ζώνη: ιστορικό κέντρο
+        addZone("MIT", Profile.COMMERCIAL, "Μητροπόλεως",                    3, 4, 1.70, true,  false);
+        addZone("ERM", Profile.COMMERCIAL, "Ερμού",                          3, 4, 1.70, true,  false);
+        addZone("PME", Profile.WATERFRONT, "Παύλου Μελά",                    5, 4, 1.70, false, false);
+        addZone("EAM", Profile.WATERFRONT, "Εθνικής Αμύνης",                 8, 4, 1.70, true,  true);
+        addZone("ASO", Profile.COMMERCIAL, "Αγίας Σοφίας",                   4, 4, 1.70, true,  false);
+        addZone("IDR", Profile.NIGHTLIFE,  "Ίωνος Δραγούμη",                 6, 4, 1.70, false, false);
+        addZone("VEN", Profile.COMMERCIAL, "Βενιζέλου",                      3, 4, 1.70, true,  false);
+        addZone("KOM", Profile.NIGHTLIFE,  "Κομνηνών",                       5, 4, 1.70, false, false);
+        addZone("XAL", Profile.COMMERCIAL, "Χαλκέων",                        4, 4, 1.70, false, false);
+        addZone("PXA", Profile.COMMERCIAL, "Πάρκινγκ Χαλκέων – Φιλίππου",    4, 4, 1.70, true,  true);
+        addZone("KNT", Profile.COMMERCIAL, "Καρόλου Ντηλ",                   5, 4, 1.70, false, false);
+        addZone("GEN", Profile.COMMERCIAL, "Μητροπολίτου Γενναδίου",         6, 4, 1.70, false, false);
+        addZone("PGE", Profile.COMMERCIAL, "Πάρκινγκ Γενναδίου – Φιλίππου",  6, 4, 1.70, true,  true);
+        addZone("PPG", Profile.COMMERCIAL, "Παλαιών Πατρών Γερμανού",        6, 4, 1.70, false, false);
+        addZone("IAS", Profile.COMMERCIAL, "Ιασωνίδου",                      6, 4, 1.70, false, false);
+        addZone("ANG", Profile.WATERFRONT, "Αγγελάκη",                       9, 4, 1.70, true,  false);
+        addZone("BHR", Profile.COMMERCIAL, "Βασιλέως Ηρακλείου",             3, 4, 1.70, false, false);
+        addZone("FIL", Profile.COMMERCIAL, "Φιλίππου",                       5, 4, 1.70, false, false);
+        addZone("ADK", Profile.COMMERCIAL, "Αγίου Δημητρίου (κέντρο)",       6, 4, 1.70, true,  false);
+        addZone("KOU", Profile.COMMERCIAL, "Κούσκουρα",                      7, 4, 1.70, false, false);
+
+        // Γ΄ Ζώνη: Άνω Πόλη
+        addZone("ADO", Profile.COMMERCIAL, "Αγίου Δημητρίου (Ολυμπιάδος)",  10, 4, 1.70, false, false);
+        addZone("KAS", Profile.COMMERCIAL, "Κασσάνδρου",                    10, 4, 1.70, true,  false);
+
+        // Ε΄ Ζώνη: ανατολικά
+        addZone("OLG", Profile.WATERFRONT, "Βασιλίσσης Όλγας",              12, 4, 1.70, true,  true);
+        addZone("BGE", Profile.WATERFRONT, "Βασιλέως Γεωργίου",             11, 4, 1.70, true,  false);
+        addZone("ZER", Profile.COMMERCIAL, "Στρατηγού Ναπολέοντος Ζέρβα",   12, 4, 1.70, false, false);
+
+        // Νέοι χώροι που πρότεινε ο Δήμος το 2026 (δίπλα στο Μετρό και στο λιμάνι)
+        addZone("MET", Profile.COMMERCIAL, "Παλαιός Σταθμός (Μετρό)",            9, 4, 1.70, true, true);
+        addZone("OKT", Profile.COMMERCIAL, "26ης Οκτωβρίου – Μοναστηρίου",   9, 4, 1.70, false, false);
+        addZone("LIM", Profile.WATERFRONT, "Λιμάνι (χώρος P3)",              8, 4, 1.70, true,  true);
     }
 
     private void addZone(String id, Profile profile, String name, int walkMinutes,

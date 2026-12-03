@@ -62,7 +62,7 @@ public final class SearchView {
         title.getStyleClass().add("title");
 
         // --- Ζώνη ή οδός ---
-        searchField.setPromptText("π.χ. Τσιμισκή");
+        searchField.setPromptText("π.χ. Μητροπόλεως");
         searchField.setText(lastText);
         VBox searchGroup = field("Ζώνη ή οδός", searchField);
 
@@ -230,7 +230,7 @@ public final class SearchView {
         return s.substring(0, 1).toUpperCase(GREEK) + s.substring(1);
     }
 
-    /** Πεζά και χωρίς τόνους, ώστε "τσιμισκη" να βρίσκει "Τσιμισκή". */
+    /** Πεζά και χωρίς τόνους, ώστε "μητροπολεως" να βρίσκει "Μητροπόλεως". */
     private static String simplify(String s) {
         if (s == null) return "";
         String noAccents = Normalizer.normalize(s.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
