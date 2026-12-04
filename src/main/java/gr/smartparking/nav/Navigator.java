@@ -2,6 +2,7 @@ package gr.smartparking.nav;
 
 import gr.smartparking.App;
 import gr.smartparking.ui.Placeholders;
+import gr.smartparking.ui.HistoryView;
 import gr.smartparking.ui.SearchView;
 import gr.smartparking.ui.SummaryView;
 import javafx.fxml.FXMLLoader;
@@ -96,7 +97,7 @@ public final class Navigator {
         return switch (screen) {
             case SEARCH -> SearchView.create();
             case SUMMARY -> SummaryView.create();
-            case HISTORY -> Placeholders.history();    // Παρασκευή: HistoryView (Claude)
+            case HISTORY -> HistoryView.create();
             default -> Placeholders.missing(screen, "");
         };
     }

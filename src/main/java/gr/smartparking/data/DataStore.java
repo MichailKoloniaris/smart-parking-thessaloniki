@@ -4,6 +4,9 @@ import gr.smartparking.data.OccupancyData.Profile;
 import gr.smartparking.model.ParkingSession;
 import gr.smartparking.model.Zone;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -76,6 +79,37 @@ public final class DataStore {
         addZone("MET", Profile.COMMERCIAL, "Παλαιός Σταθμός (Μετρό)",            9, 4, 1.70, true, true);
         addZone("OKT", Profile.COMMERCIAL, "26ης Οκτωβρίου – Μοναστηρίου",   9, 4, 1.70, false, false);
         addZone("LIM", Profile.WATERFRONT, "Λιμάνι (χώρος P3)",              8, 4, 1.70, true,  true);
+
+        seedHistory();
+    }
+
+    /**
+     * Μερικές προηγούμενες στάθμευσεις, ώστε το Ιστορικό να μην είναι άδειο στο demo
+     * (ίδιες περίπου με το frame «5 Ιστορικό» του Figma). Οι ημερομηνίες είναι σχετικές με σήμερα.
+     */
+    private void seedHistory() {
+        LocalDate today = LocalDate.now();
+        addPast("MIT", today.minusDays(4), 9, 2);
+        addPast("KOM", today.minusDays(7), 19, 2);
+        addPast("ASO", today.minusDays(8), 9, 2);
+        addPast("VEN", today.minusDays(9), 11, 1);
+        addPast("OLG", today.minusDays(45), 17, 3);   // παλιά: φαίνεται μόνο με «Όλες»
+    }
+
+    private void addPast(String zoneId, LocalDate day, int startHour, int hours) {
+        Zone zone = findZone(zoneId);
+        if (zone == null) return;
+        ParkingSession s = new ParkingSession(zone, "ΝΖΚ-1234", hours, LocalDateTime.of(day, LocalTime.of(startHour, 0)));
+        s.end();
+        history.add(s);
+    }
+
+    /** Η ζώνη με αυτό το id, ή null. */
+    public Zone findZone(String id) {
+        for (Zone z : zones) {
+            if (z.getId().equals(id)) return z;
+        }
+        return null;
     }
 
     private void addZone(String id, Profile profile, String name, int walkMinutes,

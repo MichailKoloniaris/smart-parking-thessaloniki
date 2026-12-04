@@ -18,10 +18,6 @@ public final class Placeholders {
 
     private Placeholders() { }
 
-    public static Parent history() {
-        return screen("Ιστορικό", "Προσωρινή οθόνη. Την Παρασκευή, λίστα με τις προηγούμενες σταθμεύσεις.");
-    }
-
     /** Για οθόνες FXML που δεν έχουν φτιαχτεί ακόμα (booking.fxml, active.fxml). */
     public static Parent missing(Screen screen, String fxml) {
         VBox box = screen(title(screen),

@@ -194,3 +194,22 @@
     -fx-padding: 14 16 14 16;
 }
 .banner-success .label { -fx-text-fill: -success; -fx-font-weight: bold; }
+
+/* ---------- Οθόνη 5: Ιστορικό ---------- */
+.history-row {
+    -fx-padding: 12 0 12 0;
+    -fx-border-color: transparent transparent -border transparent;
+}
+
+/* ---------- Παράθυρο επιβεβαίωσης (ConfirmDialog) ---------- */
+.dialog-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.45);   /* σκουραίνει την εφαρμογή από πίσω */
+    -fx-padding: 24;
+}
+.dialog-card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 24;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 24, 0, 0, 6);
+}
+.dialog-message { -fx-text-fill: -text-secondary; }
