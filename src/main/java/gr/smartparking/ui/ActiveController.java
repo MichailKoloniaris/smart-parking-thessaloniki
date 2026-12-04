@@ -73,6 +73,7 @@ public class ActiveController {
         // TODO 4: extendButton: κείμενο με την τιμή της ζώνης, disable αν !session.canExtend(1)
     }
 
+
     @FXML
     private void onExtend() {
         // TODO 5: session.extend(1) σε try/catch(IllegalStateException)
