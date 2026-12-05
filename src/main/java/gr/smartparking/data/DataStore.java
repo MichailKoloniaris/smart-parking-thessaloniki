@@ -26,6 +26,7 @@ import java.util.List;
  *   currentSession - η στάθμευση που τρέχει τώρα (null αν δεν υπάρχει)
  *   history        - οι στάθμευσεις που τελείωσαν
  *   wallet         - υπόλοιπο και κάρτες (αποθηκεύονται σε αρχείο, βλ. WalletFile)
+ * Η ενεργή στάθμευση και το ιστορικό αποθηκεύονται κι αυτά σε αρχείο (βλ. ParkingFile).
  */
 public final class DataStore {
 
@@ -45,6 +46,7 @@ public final class DataStore {
 
     private final Wallet wallet = new Wallet();
     private final WalletFile walletFile = WalletFile.inUserHome();
+    private final ParkingFile parkingFile = ParkingFile.inUserHome();
 
     private DataStore() {
         // Πραγματικοί δρόμοι με θέσεις επισκεπτών (λευκές γραμμές) του συστήματος
@@ -90,8 +92,57 @@ public final class DataStore {
         addZone("OKT", Profile.COMMERCIAL, "26ης Οκτωβρίου – Μοναστηρίου",   9, 4, 1.70, false, false);
         addZone("LIM", Profile.WATERFRONT, "Λιμάνι (χώρος P3)",              8, 4, 1.70, true,  true);
 
-        seedHistory();
         loadWallet();
+        loadParkings();
+    }
+
+    /**
+     * Διαβάζει ενεργή στάθμευση και ιστορικό από το αρχείο. Την πρώτη φορά (δεν υπάρχει αρχείο)
+     * βάζει τις demo στάθμευσεις στο Ιστορικό.
+     * Αν η ενεργή έληξε όσο η εφαρμογή ήταν κλειστή, πηγαίνει κατευθείαν στο Ιστορικό.
+     */
+    private void loadParkings() {
+        ParkingFile.Data data = parkingFile.load(this::findZone);
+        if (data == null) {
+            seedHistory();
+        } else {
+            history.addAll(data.history);
+            if (data.active != null) {
+                if (data.active.getEnd().isAfter(LocalDateTime.now())) {
+                    currentSession = data.active;
+                    paymentMethod = paymentFromFile(data.activePaymentKind, data.activeCardLast4);
+                } else {
+                    data.active.end();
+                    history.add(data.active);
+                }
+            }
+        }
+        saveParkings();
+    }
+
+    private PaymentMethod paymentFromFile(String kind, String last4) {
+        if ("CARD".equals(kind)) {
+            for (PaymentCard card : wallet.getCards()) {
+                if (card.getLast4().equals(last4)) return PaymentMethod.card(card);
+            }
+        }
+        return "APPLE_PAY".equals(kind) ? PaymentMethod.applePay() : PaymentMethod.balance();
+    }
+
+    /** Γράφει ενεργή στάθμευση + ιστορικό στο αρχείο. Καλείται μετά από κάθε αλλαγή τους. */
+    public void saveParkings() {
+        PaymentCard card = paymentMethod.getCard();
+        parkingFile.save(currentSession, paymentMethod.getKind().name(),
+                card == null ? null : card.getLast4(), history);
+    }
+
+    /** «Λήξη στάθμευσης»: η τρέχουσα στάθμευση τελειώνει και μπαίνει στο Ιστορικό (και στο αρχείο). */
+    public void endCurrentSession() {
+        if (currentSession == null) return;
+        currentSession.end();
+        history.add(currentSession);
+        currentSession = null;
+        saveParkings();
     }
 
     /**
@@ -182,6 +233,7 @@ public final class DataStore {
             wallet.pay(Money.toCents(currentSession.getCost()),
                     "Στάθμευση " + currentSession.getZone().getName(), LocalDateTime.now());
         }
+        saveParkings();   // από εδώ και πέρα η στάθμευση είναι ενεργή και πρέπει να "επιζήσει" ένα κλείσιμο
     }
 
     /** Πληρώνει την παράταση της τρέχουσας στάθμευσης, με τον ίδιο τρόπο πληρωμής που διάλεξε στην Κράτηση. */

@@ -53,8 +53,9 @@
 .button.link {
     -fx-background-color: transparent;
     -fx-text-fill: -primary;
-    -fx-padding: 0;
+    -fx-padding: 4 12 4 12;          /* χώρος ανάμεσα στο κείμενο και στο περίγραμμα του focus */
     -fx-min-height: 32px;
+    -fx-translate-x: -12;            /* το κείμενο μένει στοιχισμένο με τον τίτλο από κάτω */
 }
 .button:focused { -fx-border-color: -primary; }
 

@@ -93,6 +93,7 @@ public class ActiveController {
             // Πρώτα η πληρωμή (αν είναι με υπόλοιπο και δεν φτάνει, σταματάμε εδώ χωρίς παράταση)
             DataStore.get().payForExtension(1);
             session.extend(1);
+            DataStore.get().saveParkings();   // η νέα ώρα λήξης να μείνει και μετά το κλείσιμο
             showMessage("Η στάθμευση παρατάθηκε κατά 1 ώρα.", "success-text");
             refresh();
         } catch (IllegalStateException ex) {
@@ -110,9 +111,7 @@ public class ActiveController {
                 "Λήξη τώρα", "Άκυρο");
         if (confirmed) {
             timeline.stop();
-            session.end();
-            DataStore.get().getHistory().add(session);
-            DataStore.get().setCurrentSession(null);
+            DataStore.get().endCurrentSession();   // λήξη + Ιστορικό + αποθήκευση σε αρχείο
             Navigator.goTo(Screen.HISTORY);
         }
     }
