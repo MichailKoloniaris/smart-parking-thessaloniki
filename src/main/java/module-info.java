@@ -10,6 +10,7 @@ module gr.smartparking {
     // γι' αυτό πρέπει να "ανοίξουμε" το πακέτο τους στο javafx.fxml.
     opens gr.smartparking.ui to javafx.fxml;
     opens gr.smartparking.model;
+    opens gr.smartparking.data;   // για τα JUnit tests του WalletFile στο IntelliJ
 
     exports gr.smartparking;
 }

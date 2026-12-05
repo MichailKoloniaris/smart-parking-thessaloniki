@@ -15,11 +15,11 @@ import javafx.util.Duration;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
- * ΔΙΚΟ ΣΟΥ ΚΟΜΜΑΤΙ: η λογική της οθόνης Ενεργής στάθμευσης (active.fxml).
- * Τα πεδία είναι συνδεδεμένα με τα fx:id. Τα κομμάτια JavaFX που είναι νέα (Timeline, παράθυρο επιβεβαίωσης)
- * είναι έτοιμα. Γράψε ό,τι λέει TODO (οδηγίες: μήνυμα Παρασκευής 4/12, Μέρος Β).
+ * Η λογική της οθόνης Ενεργής στάθμευσης (active.fxml): αντίστροφη μέτρηση,
+ * παράταση κατά 1 ώρα και λήξη με παράθυρο επιβεβαίωσης.
  */
 public class ActiveController {
 
@@ -49,7 +49,7 @@ public class ActiveController {
         emptyBox.setManaged(!hasSession);
         if (!hasSession) return;
 
-        // TODO 2: zonePlateLabel = "όνομα ζώνης · πινακίδα"
+        zonePlateLabel.setText(session.getZone().getName() + " · " + session.getPlate());
 
         refresh();
 
@@ -67,18 +67,38 @@ public class ActiveController {
     /** Ενημερώνει χρόνο, ώρα λήξης, banner και κουμπί παράτασης. */
     private void refresh() {
         java.time.Duration left = java.time.Duration.between(LocalDateTime.now(), session.getEnd());
-        // TODO 4: αν left <= 0 -> "0:00:00" + μήνυμα λήξης στο messageLabel
-        //         αλλιώς timerLabel σε μορφή Η:ΛΛ:ΔΔ (toHours, toMinutesPart, toSecondsPart)
-        // TODO 4: endTimeLabel, bannerLabel (με session.getEnd().format(TIME))
-        // TODO 4: extendButton: κείμενο με την τιμή της ζώνης, disable αν !session.canExtend(1)
-    }
+        String endTime = session.getEnd().format(TIME);
+        if (left.isNegative() || left.isZero()) {
+            timerLabel.setText("0:00:00");
+            bannerLabel.setText("Ο χρόνος στάθμευσης έληξε στις " + endTime + ".");
+            showMessage("Η στάθμευση έληξε. Κάνε παράταση ή λήξη.", "error-text");
+        } else {
+            timerLabel.setText(String.format("%d:%02d:%02d",
+                    left.toHours(), left.toMinutesPart(), left.toSecondsPart()));
+            bannerLabel.setText("✓ Η στάθμευσή σου είναι ενεργή έως " + endTime + ".");
+        }
+        endTimeLabel.setText("Λήξη " + endTime);
 
+        extendButton.setText(String.format(Locale.forLanguageTag("el"),
+                "Παράταση +1 ώρα · %.2f€", session.getZone().getPricePerHour()));
+        extendButton.setDisable(!session.canExtend(1));   // στο όριο ωρών της ζώνης
+    }
 
     @FXML
     private void onExtend() {
-        // TODO 5: session.extend(1) σε try/catch(IllegalStateException)
-        //   επιτυχία -> messageLabel "Η στάθμευση παρατάθηκε κατά 1 ώρα." (success-text), refresh()
-        //   αποτυχία -> messageLabel ex.getMessage() (error-text)
+        try {
+            if (!session.canExtend(1)) {
+                session.extend(1);   // πετάει IllegalStateException με το μήνυμα του ορίου
+            }
+            // Πρώτα η πληρωμή (αν είναι με υπόλοιπο και δεν φτάνει, σταματάμε εδώ χωρίς παράταση)
+            DataStore.get().payForExtension(1);
+            session.extend(1);
+            showMessage("Η στάθμευση παρατάθηκε κατά 1 ώρα.", "success-text");
+            refresh();
+        } catch (IllegalStateException ex) {
+            // π.χ. «Το όριο της ζώνης είναι 4 ώρες.» ή «Το υπόλοιπο δεν φτάνει: λείπουν 0,40€.»
+            showMessage(ex.getMessage(), "error-text");
+        }
     }
 
     @FXML
@@ -89,11 +109,19 @@ public class ActiveController {
                 "Η θέση θα αποδεσμευτεί και η στάθμευση θα μπει στο Ιστορικό.",
                 "Λήξη τώρα", "Άκυρο");
         if (confirmed) {
-            // TODO 6: timeline.stop(), session.end(),
-            //         DataStore.get().getHistory().add(session),
-            //         DataStore.get().setCurrentSession(null),
-            //         Navigator.goTo(Screen.HISTORY)
+            timeline.stop();
+            session.end();
+            DataStore.get().getHistory().add(session);
+            DataStore.get().setCurrentSession(null);
+            Navigator.goTo(Screen.HISTORY);
         }
+    }
+
+    /** Μήνυμα κάτω από τον κύκλο, πράσινο (success-text) ή κόκκινο (error-text). */
+    private void showMessage(String text, String styleClass) {
+        messageLabel.setText(text);
+        messageLabel.getStyleClass().removeAll("success-text", "error-text");
+        messageLabel.getStyleClass().add(styleClass);
     }
 
     @FXML

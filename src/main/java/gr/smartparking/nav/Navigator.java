@@ -1,10 +1,12 @@
 package gr.smartparking.nav;
 
 import gr.smartparking.App;
+import gr.smartparking.ui.AddCardView;
 import gr.smartparking.ui.Placeholders;
 import gr.smartparking.ui.HistoryView;
 import gr.smartparking.ui.SearchView;
 import gr.smartparking.ui.SummaryView;
+import gr.smartparking.ui.WalletView;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -48,7 +50,7 @@ public final class Navigator {
             if (screen.tabLabel() == null) continue;
             Button tab = new Button(screen.tabLabel());
             tab.getStyleClass().add("tab-button");
-            // Ίδιο πλάτος και για τα 3 κουμπιά, ανεξάρτητα από το μήκος του κειμένου
+            // Ίδιο πλάτος και για όλα τα κουμπιά, ανεξάρτητα από το μήκος του κειμένου
             // (αλλιώς το έντονο κείμενο του επιλεγμένου tab τα μετακινεί λίγο).
             tab.setMinWidth(0);
             tab.setPrefWidth(0);
@@ -98,6 +100,8 @@ public final class Navigator {
             case SEARCH -> SearchView.create();
             case SUMMARY -> SummaryView.create();
             case HISTORY -> HistoryView.create();
+            case WALLET -> WalletView.create();
+            case ADD_CARD -> AddCardView.create();
             default -> Placeholders.missing(screen, "");
         };
     }

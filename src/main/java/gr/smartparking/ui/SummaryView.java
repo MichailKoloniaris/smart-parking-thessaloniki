@@ -1,7 +1,9 @@
 package gr.smartparking.ui;
 
 import gr.smartparking.data.DataStore;
+import gr.smartparking.model.Money;
 import gr.smartparking.model.ParkingSession;
+import gr.smartparking.model.PaymentMethod;
 import gr.smartparking.nav.Navigator;
 import gr.smartparking.nav.Screen;
 import javafx.geometry.Insets;
@@ -64,7 +66,12 @@ public final class SummaryView {
                 row("Έναρξη", session.getStart().format(TIME)),
                 row("Λήξη", session.getEnd().format(TIME)),
                 row("Διάρκεια", session.getHours() + (session.getHours() == 1 ? " ώρα" : " ώρες")),
-                row("Πληρωμή", store.getPaymentMethod()));
+                row("Πληρωμή", store.getPaymentMethod().getLabel()));
+        PaymentMethod method = store.getPaymentMethod();
+        if (method.getKind() == PaymentMethod.Kind.BALANCE) {
+            long after = store.getWallet().getBalanceCents() - Money.toCents(session.getCost());
+            card.getChildren().add(row("Υπόλοιπο μετά", Money.format(after)));
+        }
 
         Region divider = new Region();
         divider.getStyleClass().add("divider");
@@ -94,9 +101,29 @@ public final class SummaryView {
         confirm.getStyleClass().add("primary");
         confirm.setMaxWidth(Double.MAX_VALUE);
         confirm.setDefaultButton(true);   // Enter = επιβεβαίωση
-        confirm.setOnAction(e -> Navigator.goTo(Screen.ACTIVE));
+        Label payError = new Label();
+        payError.setWrapText(true);
+        payError.getStyleClass().add("error-text");
+        payError.setManaged(false);
+        confirm.setOnAction(e -> {
+            // Apple Pay: προσομοίωση του παραθύρου επιβεβαίωσης του κινητού
+            if (method.getKind() == PaymentMethod.Kind.APPLE_PAY && !ConfirmDialog.show(confirm,
+                    "Apple Pay",
+                    "Πληρωμή " + Money.format(Money.toCents(session.getCost())) + " για στάθμευση στη ζώνη "
+                            + session.getZone().getName() + ".\n(Προσομοίωση: δεν γίνεται πραγματική χρέωση.)",
+                    "Πληρωμή", "Άκυρο")) {
+                return;
+            }
+            try {
+                store.payForCurrentSession();
+                Navigator.goTo(Screen.ACTIVE);
+            } catch (IllegalStateException ex) {   // υπόλοιπο που δεν φτάνει
+                payError.setText(ex.getMessage() + " Πάτησε «Αλλαγή» και διάλεξε άλλο τρόπο πληρωμής.");
+                payError.setManaged(true);
+            }
+        });
 
-        root.getChildren().addAll(card, hint, push, confirm);
+        root.getChildren().addAll(card, hint, push, payError, confirm);
         return root;
     }
 

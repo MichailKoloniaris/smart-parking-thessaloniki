@@ -66,6 +66,9 @@
         <VBox.margin><Insets top="8"/></VBox.margin>
     </Label>
     <ComboBox fx:id="paymentBox" maxWidth="Infinity"/>
+    <!-- Υπόλοιπο που φαίνεται όταν επιλεγεί «Υπόλοιπο λογαριασμού» (ή λάθος αν δεν φτάνει) -->
+    <Label fx:id="paymentInfoLabel" styleClass="label-secondary" wrapText="true"/>
+    <Button fx:id="topUpLink" text="Φόρτιση υπολοίπου →" onAction="#onTopUp" styleClass="link"/>
 
     <!-- Κενό που σπρώχνει κόστος και κουμπί στο κάτω μέρος -->
     <Region VBox.vgrow="ALWAYS"/>

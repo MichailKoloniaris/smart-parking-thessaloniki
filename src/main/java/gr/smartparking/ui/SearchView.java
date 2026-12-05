@@ -3,6 +3,7 @@ package gr.smartparking.ui;
 import gr.smartparking.data.DataStore;
 import gr.smartparking.data.ForecastLevel;
 import gr.smartparking.data.OccupancyData;
+import gr.smartparking.model.Money;
 import gr.smartparking.model.Zone;
 import gr.smartparking.nav.Navigator;
 import gr.smartparking.nav.Screen;
@@ -52,6 +53,15 @@ public final class SearchView {
 
     private SearchView() { }
 
+    /** Μικρό εικονίδιο κάρτας (ορθογώνιο με λωρίδα), ζωγραφισμένο με SVG ώστε να φαίνεται ίδιο σε Mac και Windows. */
+    private static javafx.scene.shape.SVGPath cardIcon() {
+        javafx.scene.shape.SVGPath icon = new javafx.scene.shape.SVGPath();
+        icon.setContent("M1 3 h20 v14 h-20 z M1 6 h20 v3 h-20 z");
+        icon.setFillRule(javafx.scene.shape.FillRule.EVEN_ODD);   // η λωρίδα μένει "τρύπα"
+        icon.getStyleClass().add("balance-icon");
+        return icon;
+    }
+
     /** Καλείται από τον Navigator. */
     public static Parent create() {
         return new SearchView().build();
@@ -98,7 +108,21 @@ public final class SearchView {
         evBox.setSelected(lastEv);
         HBox extras = new HBox(24, disabledBox, evBox);
 
-        VBox header = new VBox(12, title, searchGroup, when, extras);
+        // Υπόλοιπο πάνω δεξιά: φαίνεται πάντα (ορατότητα κατάστασης) και ανοίγει το Πορτοφόλι
+        Button balance = new Button(Money.format(DataStore.get().getWallet().getBalanceCents()));
+        balance.setGraphic(cardIcon());
+        balance.setGraphicTextGap(8);
+        balance.setMinWidth(Region.USE_PREF_SIZE);
+        balance.getStyleClass().add("balance-chip");
+        balance.setAccessibleText("Πορτοφόλι, υπόλοιπο");
+        balance.setTooltip(new Tooltip("Πορτοφόλι: υπόλοιπο, φόρτιση και κάρτες"));
+        balance.setOnAction(e -> WalletView.open(Screen.SEARCH));
+        Region titleSpacer = new Region();
+        HBox.setHgrow(titleSpacer, Priority.ALWAYS);
+        HBox titleRow = new HBox(8, title, titleSpacer, balance);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox header = new VBox(12, titleRow, searchGroup, when, extras);
         header.setPadding(new Insets(24, 16, 12, 16));
         header.getStyleClass().add("search-header");
 

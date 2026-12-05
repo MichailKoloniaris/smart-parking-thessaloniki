@@ -1,12 +1,18 @@
 package gr.smartparking.data;
 
 import gr.smartparking.data.OccupancyData.Profile;
+import gr.smartparking.model.CardBrand;
+import gr.smartparking.model.Money;
 import gr.smartparking.model.ParkingSession;
+import gr.smartparking.model.PaymentCard;
+import gr.smartparking.model.PaymentMethod;
+import gr.smartparking.model.Wallet;
 import gr.smartparking.model.Zone;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -19,6 +25,7 @@ import java.util.List;
  *   selectedZone   - η ζώνη που πάτησε ο χρήστης «Κράτηση» στην Αναζήτηση
  *   currentSession - η στάθμευση που τρέχει τώρα (null αν δεν υπάρχει)
  *   history        - οι στάθμευσεις που τελείωσαν
+ *   wallet         - υπόλοιπο και κάρτες (αποθηκεύονται σε αρχείο, βλ. WalletFile)
  */
 public final class DataStore {
 
@@ -34,7 +41,10 @@ public final class DataStore {
 
     private Zone selectedZone;
     private ParkingSession currentSession;
-    private String paymentMethod = "Κάρτα •••• 4821";
+    private PaymentMethod paymentMethod = PaymentMethod.balance();
+
+    private final Wallet wallet = new Wallet();
+    private final WalletFile walletFile = WalletFile.inUserHome();
 
     private DataStore() {
         // Πραγματικοί δρόμοι με θέσεις επισκεπτών (λευκές γραμμές) του συστήματος
@@ -81,6 +91,21 @@ public final class DataStore {
         addZone("LIM", Profile.WATERFRONT, "Λιμάνι (χώρος P3)",              8, 4, 1.70, true,  true);
 
         seedHistory();
+        loadWallet();
+    }
+
+    /**
+     * Διαβάζει το πορτοφόλι από το αρχείο του χρήστη. Την πρώτη φορά (δεν υπάρχει αρχείο)
+     * ξεκινά με μία κάρτα και 5,00€ υπόλοιπο, για να μην είναι άδειο στο demo.
+     * Από εκεί και πέρα κάθε αλλαγή αποθηκεύεται αμέσως.
+     */
+    private void loadWallet() {
+        if (!walletFile.loadInto(wallet)) {
+            wallet.addCard(new PaymentCard(CardBrand.VISA, "4821", YearMonth.of(2028, 8), "N. PAPADOPOULOS"));
+            wallet.topUp(500, "Apple Pay", LocalDateTime.now().minusDays(3));
+        }
+        wallet.setOnChange(() -> walletFile.save(wallet));
+        walletFile.save(wallet);
     }
 
     /**
@@ -131,6 +156,39 @@ public final class DataStore {
     public void setCurrentSession(ParkingSession session) { this.currentSession = session; }
 
     /** Ο τρόπος πληρωμής που διάλεξε ο χρήστης στην Κράτηση (φαίνεται στη Σύνοψη). */
-    public String getPaymentMethod() { return paymentMethod; }
-    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
+
+    public Wallet getWallet() { return wallet; }
+
+    /**
+     * Όλοι οι τρόποι πληρωμής για μια στάθμευση: πρώτα το υπόλοιπο, μετά οι κάρτες, τέλος Apple Pay.
+     */
+    public List<PaymentMethod> getPaymentMethods() {
+        List<PaymentMethod> list = new ArrayList<>();
+        list.add(PaymentMethod.balance());
+        for (PaymentCard card : wallet.getCards()) list.add(PaymentMethod.card(card));
+        list.add(PaymentMethod.applePay());
+        return list;
+    }
+
+    /**
+     * Πληρώνει τη στάθμευση με τον τρόπο που διάλεξε ο χρήστης.
+     * Με υπόλοιπο: αφαιρείται από το πορτοφόλι (IllegalStateException αν δεν φτάνει).
+     * Με κάρτα ή Apple Pay: προσομοίωση, δεν αλλάζει το υπόλοιπο.
+     */
+    public void payForCurrentSession() {
+        if (paymentMethod.getKind() == PaymentMethod.Kind.BALANCE) {
+            wallet.pay(Money.toCents(currentSession.getCost()),
+                    "Στάθμευση " + currentSession.getZone().getName(), LocalDateTime.now());
+        }
+    }
+
+    /** Πληρώνει την παράταση της τρέχουσας στάθμευσης, με τον ίδιο τρόπο πληρωμής που διάλεξε στην Κράτηση. */
+    public void payForExtension(int extraHours) {
+        if (paymentMethod.getKind() == PaymentMethod.Kind.BALANCE) {
+            wallet.pay(Money.toCents(extraHours * currentSession.getZone().getPricePerHour()),
+                    "Παράταση " + currentSession.getZone().getName(), LocalDateTime.now());
+        }
+    }
 }
