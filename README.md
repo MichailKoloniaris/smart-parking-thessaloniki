@@ -14,6 +14,19 @@
   <img alt="Status" src="https://img.shields.io/badge/status-academic%20prototype-1E7D32">
 </p>
 
+<p align="center">
+  <a href="https://www.figma.com/proto/MHDBBrVatQD6RU9RyiPA3w/Smart-Parking-%CE%98%CE%B5%CF%83%CF%83%CE%B1%CE%BB%CE%BF%CE%BD%CE%AF%CE%BA%CE%B7?node-id=1-2"><b>Interactive Figma prototype</b></a> ·
+  <a href="https://www.figma.com/design/MHDBBrVatQD6RU9RyiPA3w/"><b>Figma design file</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/search.png" width="200" alt="Search screen with occupancy forecast">
+  <img src="docs/screenshots/booking.png" width="200" alt="Booking screen">
+  <img src="docs/screenshots/active.png" width="200" alt="Active parking screen with countdown">
+  <img src="docs/screenshots/wallet.png" width="200" alt="Wallet screen">
+</p>
+<p align="center"><sub>Search with occupancy forecast · Booking · Active parking · Wallet</sub></p>
+
 ---
 
 A desktop prototype of a mobile application for finding, paying for and managing on-street parking in the centre of Thessaloniki, Greece. The application is built with **JavaFX** and runs in a phone-sized window (390 × 844 px) so that it matches the accompanying Figma prototype one-to-one.
@@ -25,18 +38,20 @@ The project was developed as the individual assignment for the course **Human–
 ## Table of contents
 
 1. [Overview](#overview)
-2. [Main scenario](#main-scenario)
-3. [Screens](#screens)
-4. [Smart feature: occupancy forecast](#smart-feature-occupancy-forecast)
-5. [Input validation and error handling](#input-validation-and-error-handling)
-6. [Usability and design principles](#usability-and-design-principles)
-7. [Data persistence](#data-persistence)
-8. [Requirements](#requirements)
-9. [Building and running](#building-and-running)
-10. [Running the tests](#running-the-tests)
-11. [Project structure](#project-structure)
-12. [Architecture](#architecture)
-13. [Scope and limitations](#scope-and-limitations)
+2. [Highlights](#highlights)
+3. [Main scenario](#main-scenario)
+4. [Screens](#screens)
+5. [Smart feature: occupancy forecast](#smart-feature-occupancy-forecast)
+6. [Input validation and error handling](#input-validation-and-error-handling)
+7. [Usability and design principles](#usability-and-design-principles)
+8. [Design prototype](#design-prototype)
+9. [Data persistence](#data-persistence)
+10. [Requirements](#requirements)
+11. [Building and running](#building-and-running)
+12. [Running the tests](#running-the-tests)
+13. [Project structure](#project-structure)
+14. [Architecture](#architecture)
+15. [Scope and limitations](#scope-and-limitations)
 
 ---
 
@@ -50,6 +65,14 @@ Drivers in the centre of Thessaloniki often circle for several minutes before fi
 - it keeps a **history** of past sessions and a **wallet** with an in-app balance and saved payment cards.
 
 The application contains 28 real THESi visitor-parking streets and areas, with the actual tariff of **€1.70 per hour** and the **4-hour maximum** per zone.
+
+## Highlights
+
+- **Occupancy forecast** – every zone shows the probability of finding a free space at the chosen day and arrival time, and results are ranked from the best to the worst chance.
+- **28 real THESi zones** – actual visitor-parking streets and areas of the municipal controlled-parking system, with the real tariff (€1.70 per hour) and the 4-hour limit.
+- **Validation with instant feedback** – licence plates and payment cards are checked as the user types or continues, with specific error messages and examples; costs, balances and forecasts update live.
+- **Persistence across restarts** – the active session, the history and the wallet are saved locally, and the countdown remains correct after the application is closed and reopened.
+- **Wallet** – in-app balance with top-up, saved payment cards (Visa, Mastercard, American Express) and a transaction list; payment from the balance, a card or Apple Pay (simulated).
 
 ## Main scenario
 
@@ -127,6 +150,13 @@ The interface applies the principles taught in the course (Nielsen's heuristics,
 
 Visual style: primary colour `#1B4F8A`, text `#1A1A1A`, success `#1E7D32`, warning `#A15C00`; all styles are defined in a single stylesheet (`app.css`).
 
+## Design prototype
+
+The JavaFX application implements the screens and flow of the high-fidelity Figma prototype, using the same frame size, colours and text styles.
+
+- [Interactive prototype](https://www.figma.com/proto/MHDBBrVatQD6RU9RyiPA3w/Smart-Parking-%CE%98%CE%B5%CF%83%CF%83%CE%B1%CE%BB%CE%BF%CE%BD%CE%AF%CE%BA%CE%B7?node-id=1-2) – click-through of the main scenario, including the plate-error flow.
+- [Design file](https://www.figma.com/design/MHDBBrVatQD6RU9RyiPA3w/) – frames, components and styles.
+
 ## Data persistence
 
 The application has no server. State is kept in memory and written to plain-text (tab-separated) files in the user's home directory, so that it survives a restart:
@@ -190,6 +220,7 @@ In IntelliJ IDEA, right-click `src/test/java` and select *Run 'All Tests'*. Beca
 ```
 smart-parking-thessaloniki/
 ├── pom.xml                              Maven build (JDK 21, JavaFX 21, JUnit 5)
+├── docs/screenshots/                    Screenshots used in this README
 └── src/
     ├── main/
     │   ├── java/
