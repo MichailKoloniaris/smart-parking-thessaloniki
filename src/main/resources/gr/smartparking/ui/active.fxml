@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<!--
+    Οθόνη 4: Ενεργή στάθμευση (Figma frame «4 Ενεργή»).
+    Δύο "καταστάσεις" στο ίδιο αρχείο: activeBox (υπάρχει στάθμευση) και emptyBox (δεν υπάρχει).
+    Ο ActiveController δείχνει μόνο τη μία (visible/managed).
+-->
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="gr.smartparking.ui.ActiveController"
+           alignment="TOP_LEFT" styleClass="screen">
+
+    <!-- ===== Υπάρχει ενεργή στάθμευση ===== -->
+    <VBox fx:id="activeBox" spacing="14">
+        <padding>
+            <Insets top="24" right="16" bottom="16" left="16"/>
+        </padding>
+
+        <!-- 1. Τίτλος -->
+        <Label text="Ενεργή στάθμευση" styleClass="title"/>
+
+        <!-- 2. Banner επιτυχίας (ορατότητα κατάστασης) -->
+        <HBox styleClass="banner-success">
+            <Label fx:id="bannerLabel" text="✓ Η στάθμευσή σου είναι ενεργή έως 14:50." wrapText="true"/>
+        </HBox>
+        <Label fx:id="zonePlateLabel" text="Ζώνη · ΝΖΚ-1234" styleClass="label-secondary"
+               maxWidth="Infinity" alignment="CENTER"/>
+
+        <!-- 3. Αντίστροφη μέτρηση μέσα σε κύκλο -->
+        <StackPane prefHeight="236">
+            <Circle radius="110" fill="TRANSPARENT" stroke="#1B4F8A" strokeWidth="8"/>
+            <VBox alignment="CENTER" spacing="2">
+                <Label text="Απομένουν" styleClass="label-secondary"/>
+                <Label fx:id="timerLabel" text="0:59:59" styleClass="timer"/>
+                <Label fx:id="endTimeLabel" text="Λήξη 14:50" styleClass="label-secondary"/>
+            </VBox>
+        </StackPane>
+
+        <!-- Μηνύματα (επιτυχία παράτασης / όριο ζώνης / λήξη χρόνου) -->
+        <Label fx:id="messageLabel" text="" wrapText="true" maxWidth="Infinity" alignment="CENTER"/>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <!-- 4. Ενέργειες -->
+        <Button fx:id="extendButton" text="Παράταση +1 ώρα" onAction="#onExtend"
+                styleClass="primary" maxWidth="Infinity"/>
+        <Button fx:id="endButton" text="Λήξη στάθμευσης τώρα" onAction="#onEnd"
+                styleClass="secondary" maxWidth="Infinity"/>
+    </VBox>
+
+    <!-- ===== Δεν υπάρχει ενεργή στάθμευση ===== -->
+    <VBox fx:id="emptyBox" spacing="16">
+        <padding>
+            <Insets top="24" right="16" bottom="16" left="16"/>
+        </padding>
+        <Label text="Ενεργή στάθμευση" styleClass="title"/>
+        <Label text="Δεν έχεις ενεργή στάθμευση αυτή τη στιγμή." styleClass="label-secondary" wrapText="true"/>
+        <Button text="Βρες θέση" onAction="#onGoToSearch" styleClass="primary" maxWidth="Infinity"/>
+    </VBox>
+</StackPane>
