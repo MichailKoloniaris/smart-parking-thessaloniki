@@ -1,4 +1,20 @@
-# Smart Parking Thessaloniki
+<h1 align="center">Smart Parking Thessaloniki</h1>
+
+<p align="center">
+  Individual assignment for the course <b>Human–Computer Interaction</b><br>
+  Winter semester 2026–2027
+</p>
+
+<p align="center">
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-1B4F8A?logo=openjdk&logoColor=white">
+  <img alt="JavaFX 21" src="https://img.shields.io/badge/JavaFX-21.0.5-1B4F8A">
+  <img alt="Maven" src="https://img.shields.io/badge/Maven-build-1B4F8A?logo=apachemaven&logoColor=white">
+  <img alt="JUnit 5" src="https://img.shields.io/badge/JUnit-5-1B4F8A?logo=junit5&logoColor=white">
+  <img alt="Figma" src="https://img.shields.io/badge/Figma-prototype-1B4F8A?logo=figma&logoColor=white">
+  <img alt="Status" src="https://img.shields.io/badge/status-academic%20prototype-1E7D32">
+</p>
+
+---
 
 A desktop prototype of a mobile application for finding, paying for and managing on-street parking in the centre of Thessaloniki, Greece. The application is built with **JavaFX** and runs in a phone-sized window (390 × 844 px) so that it matches the accompanying Figma prototype one-to-one.
 
@@ -51,7 +67,7 @@ The main scenario, as defined in the personas, scenarios and user journey of the
 |---|--------|---------|------------------|
 | 1 | **Search** (Αναζήτηση) | Find a zone with a good chance of a free space | Free-text search (case- and accent-insensitive), day, arrival time (07:00–23:00), disabled-parking and EV-charging filters; results update live with every change, no "Search" button required. Wallet balance shown at the top right. |
 | 2 | **Booking** (Κράτηση θέσης) | Enter the details of the parking session | Licence plate with inline validation, duration toggle (1/2/3 hours), payment method (balance, saved card or Apple Pay), live cost, balance check before continuing, shortcut to top up the balance without losing the form. |
-| 3 | **Summary** (Έλεγξε την κράτηση) | Review before paying | Zone, plate, duration, start and end time, payment method and total; "Change" returns to the form, "Confirm and pay" starts the session. |
+| 3 | **Summary** (Έλεγξε την κράτηση) | Review before paying | Zone, plate, start and end time, duration, payment method, remaining balance after payment (when paying from the balance) and total; "Change" returns to the form, "Confirm and pay" starts the session. |
 | 4 | **Active parking** (Ενεργή στάθμευση) | Monitor and manage the running session | Live countdown (h:mm:ss), end time, status banner, "Extend +1 hour" (charged with the same payment method), "End parking now" with a confirmation dialog. Shows a clear empty state when no session is active. |
 | 5 | **History** (Ιστορικό) | Review past parking sessions | Period filter (last 7 days, last 30 days, all), session count, total cost, list ordered from most recent. |
 | 6 | **Wallet** (Πορτοφόλι) | Manage balance and cards | Current balance, top-up with preset amounts (€5, €10, €20, €50) from Apple Pay or a saved card after confirmation, list of saved cards with removal, recent transactions. |
