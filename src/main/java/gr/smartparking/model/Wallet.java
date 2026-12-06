@@ -6,11 +6,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Το πορτοφόλι του χρήστη: υπόλοιπο, αποθηκευμένες κάρτες και κινήσεις.
- * Όλα τα ποσά σε λεπτά (βλ. Money).
+ * The user's wallet: balance, saved cards and transactions.
+ * All amounts are in cents (see Money).
  *
- * Μετά από κάθε αλλαγή καλεί το onChange (το DataStore το βάζει να αποθηκεύει σε αρχείο),
- * ώστε το πορτοφόλι να μένει και μετά το κλείσιμο της εφαρμογής.
+ * After every change it calls onChange (DataStore sets it to save to a file),
+ * so the wallet persists after the app is closed.
  */
 public class Wallet {
 
@@ -26,7 +26,7 @@ public class Wallet {
     public long getBalanceCents() { return balanceCents; }
     public List<PaymentCard> getCards() { return Collections.unmodifiableList(cards); }
 
-    /** Οι κινήσεις, η πιο πρόσφατη πρώτη. */
+    /** The transactions, most recent first. */
     public List<WalletTransaction> getTransactions() {
         List<WalletTransaction> list = new ArrayList<>(transactions);
         Collections.reverse(list);
@@ -39,7 +39,7 @@ public class Wallet {
         return cents <= balanceCents;
     }
 
-    /** Φόρτιση υπολοίπου (π.χ. με Apple Pay ή κάρτα). */
+    /** Balance top-up (e.g. with Apple Pay or a card). */
     public void topUp(long cents, String source, LocalDateTime time) {
         if (cents <= 0) throw new IllegalArgumentException(MSG_BAD_AMOUNT);
         balanceCents += cents;
@@ -47,7 +47,7 @@ public class Wallet {
         onChange.run();
     }
 
-    /** Πληρωμή από το υπόλοιπο. Ο έλεγχος γίνεται ΠΡΙΝ την αλλαγή, όπως στο ParkingSession.extend. */
+    /** Payment from the balance. The check happens BEFORE the change, as in ParkingSession.extend. */
     public void pay(long cents, String description, LocalDateTime time) {
         if (cents <= 0) throw new IllegalArgumentException(MSG_BAD_AMOUNT);
         if (!canPay(cents)) {
@@ -70,7 +70,7 @@ public class Wallet {
         if (cards.remove(card)) onChange.run();
     }
 
-    // --- Μόνο για τη φόρτωση από αρχείο (χωρίς onChange, δεν θέλουμε αποθήκευση την ώρα που διαβάζουμε) ---
+    // --- Only for loading from the file (no onChange, we don't want to save while reading) ---
 
     public void restore(long balanceCents, List<PaymentCard> cards, List<WalletTransaction> oldestFirst) {
         this.balanceCents = balanceCents;
@@ -80,7 +80,7 @@ public class Wallet {
         this.transactions.addAll(oldestFirst);
     }
 
-    /** Οι κινήσεις με τη σειρά που έγιναν (για την αποθήκευση). */
+    /** The transactions in the order they happened (for saving). */
     public List<WalletTransaction> getTransactionsOldestFirst() {
         return Collections.unmodifiableList(transactions);
     }

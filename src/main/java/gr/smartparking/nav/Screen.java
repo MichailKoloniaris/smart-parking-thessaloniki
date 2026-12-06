@@ -1,12 +1,12 @@
 package gr.smartparking.nav;
 
 /**
- * Οι οθόνες της εφαρμογής (οι 5 πρώτες με την ίδια αρίθμηση όπως στο Figma, μετά Πορτοφόλι και Νέα κάρτα).
+ * The app's screens (the first 5 numbered the same as in Figma, then Wallet and New card).
  *
- * tabLabel: το κείμενο στην κάτω μπάρα. null = η οθόνη δεν έχει δικό της κουμπί.
- * showsBottomBar: η Κράτηση και η Σύνοψη είναι "εστιασμένη εργασία" χωρίς κάτω μπάρα
- *                 (έξοδος μόνο με «← Πίσω»), όπως στο Figma.
- * fxml: αν η οθόνη φτιάχνεται από αρχείο FXML (src/main/resources/gr/smartparking/ui/...).
+ * tabLabel: the text in the bottom bar. null = the screen has no button of its own.
+ * showsBottomBar: Booking and Summary are a "focused task" without a bottom bar
+ *                 (exit only via «← Πίσω» / Back), as in Figma.
+ * fxml: whether the screen is built from an FXML file (src/main/resources/gr/smartparking/ui/...).
  */
 public enum Screen {
     SEARCH("Αναζήτηση", true, null),
@@ -14,7 +14,7 @@ public enum Screen {
     SUMMARY(null, false, null),
     ACTIVE("Ενεργή", true, "active.fxml"),
     HISTORY("Ιστορικό", true, null),
-    WALLET(null, false, null),   // ανοίγει από το κουμπί υπολοίπου πάνω δεξιά (όχι από την κάτω μπάρα)
+    WALLET(null, false, null),   // opened from the balance button at the top right (not from the bottom bar)
     ADD_CARD(null, false, null);
 
     private final String tabLabel;

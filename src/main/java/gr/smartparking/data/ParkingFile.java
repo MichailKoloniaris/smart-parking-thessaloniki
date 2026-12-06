@@ -13,22 +13,22 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Αποθηκεύει την ενεργή στάθμευση και το Ιστορικό σε αρχείο κειμένου στον φάκελο του χρήστη:
+ * Saves the active parking session and the History to a text file in the user's home folder:
  *     ~/.smartparking/parkings.tsv
- * Έτσι, αν κλείσεις την εφαρμογή, η αντίστροφη μέτρηση "συνεχίζει": κρατάμε την ώρα έναρξης,
- * και όταν ξανανοίξει υπολογίζεται πάλι πόσος χρόνος απομένει.
+ * So if you close the app, the countdown "keeps going": we store the start time,
+ * and when it is reopened the remaining time is calculated again.
  *
- * Μία εγγραφή ανά γραμμή, πεδία χωρισμένα με TAB (ίδια ιδέα με το WalletFile):
+ * One record per line, fields separated by TAB (same idea as WalletFile):
  *     active   MIT   ΝΖΚ-1234   2   2026-12-05T16:00   BALANCE   -
  *     past     VEN   ΝΖΚ-1234   1   2026-12-01T11:00
- * Στην ενεργή κρατάμε και τον τρόπο πληρωμής (BALANCE / CARD + 4 τελευταία ψηφία / APPLE_PAY),
- * ώστε μια παράταση μετά το άνοιγμα να χρεωθεί με τον ίδιο τρόπο.
+ * For the active session we also store the payment method (BALANCE / CARD + last 4 digits / APPLE_PAY),
+ * so that an extension after reopening is charged the same way.
  */
 public final class ParkingFile {
 
     private static final String SEP = "\t";
 
-    /** Τι διαβάστηκε από το αρχείο. */
+    /** What was read from the file. */
     public static final class Data {
         public ParkingSession active;
         public String activePaymentKind;
@@ -47,8 +47,8 @@ public final class ParkingFile {
     }
 
     /**
-     * Διαβάζει το αρχείο. findZone: βρίσκει τη ζώνη από το id (DataStore::findZone).
-     * Επιστρέφει null αν το αρχείο δεν υπάρχει ή είναι χαλασμένο.
+     * Reads the file. findZone: looks up the zone by id (DataStore::findZone).
+     * Returns null if the file does not exist or is corrupted.
      */
     public Data load(Function<String, Zone> findZone) {
         if (!Files.exists(path)) return null;
@@ -58,7 +58,7 @@ public final class ParkingFile {
                 String[] f = line.split(SEP, -1);
                 if (!f[0].equals("active") && !f[0].equals("past")) continue;
                 Zone zone = findZone.apply(f[1]);
-                if (zone == null) continue;   // ζώνη που δεν υπάρχει πια: την προσπερνάμε
+                if (zone == null) continue;   // zone that no longer exists: skip it
                 ParkingSession s = new ParkingSession(zone, f[2], Integer.parseInt(f[3]), LocalDateTime.parse(f[4]));
                 if (f[0].equals("active")) {
                     data.active = s;

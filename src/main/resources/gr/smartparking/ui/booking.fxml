@@ -12,11 +12,11 @@
 <?import javafx.scene.layout.VBox?>
 
 <!--
-    Οθόνη 2: Κράτηση (Figma frames «2 Κράτηση» και «2b Κράτηση – λάθος»).
-    Το fx:controller συνδέει το αρχείο με την κλάση BookingController.
-    Κάθε fx:id αντιστοιχεί σε ένα @FXML πεδίο με το ΙΔΙΟ όνομα στον controller.
-    Κάθε onAction="#x" καλεί τη μέθοδο x() του controller.
-    Ανοίγει και στο Scene Builder (δεξί κλικ → Open in SceneBuilder).
+    Screen 2: Booking (Figma frames «2 Κράτηση» and «2b Κράτηση – λάθος»).
+    fx:controller links this file to the BookingController class.
+    Each fx:id matches an @FXML field with the SAME name in the controller.
+    Each onAction="#x" calls the controller's x() method.
+    Also opens in Scene Builder (right click → Open in SceneBuilder).
 -->
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="gr.smartparking.ui.BookingController"
@@ -25,22 +25,22 @@
         <Insets top="28" right="16" bottom="24" left="16"/>
     </padding>
 
-    <!-- Μία ομάδα: μόνο ένα κουμπί διάρκειας μπορεί να είναι επιλεγμένο -->
+    <!-- One group: only one duration button can be selected -->
     <fx:define>
         <ToggleGroup fx:id="durationGroup"/>
     </fx:define>
 
-    <!-- 1. Πίσω + τίτλος -->
+    <!-- 1. Back + title -->
     <Button text="← Πίσω" onAction="#onBack" styleClass="link"/>
     <Label text="Κράτηση θέσης" styleClass="title"/>
 
-    <!-- 2. Κάρτα ζώνης -->
+    <!-- 2. Zone card -->
     <VBox spacing="4" styleClass="card">
         <Label fx:id="zoneNameLabel" text="Ζώνη" styleClass="heading"/>
         <Label fx:id="zoneInfoLabel" text="Έως 4 ώρες · 1,70€/ώρα" styleClass="label-secondary"/>
     </VBox>
 
-    <!-- 3. Πινακίδα + μήνυμα κάτω (βοηθητικό ή λάθος) -->
+    <!-- 3. Plate + message below (hint or error) -->
     <Label text="Πινακίδα" labelFor="$plateField">
         <VBox.margin><Insets top="8"/></VBox.margin>
     </Label>
@@ -48,7 +48,7 @@
     <Label fx:id="plateErrorLabel" text="Μορφή: 3 γράμματα και 4 αριθμοί"
            styleClass="label-secondary" wrapText="true"/>
 
-    <!-- 4. Διάρκεια -->
+    <!-- 4. Duration -->
     <Label text="Διάρκεια">
         <VBox.margin><Insets top="8"/></VBox.margin>
     </Label>
@@ -61,19 +61,19 @@
                       maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
     </HBox>
 
-    <!-- 5. Πληρωμή -->
+    <!-- 5. Payment -->
     <Label text="Πληρωμή">
         <VBox.margin><Insets top="8"/></VBox.margin>
     </Label>
     <ComboBox fx:id="paymentBox" maxWidth="Infinity"/>
-    <!-- Υπόλοιπο που φαίνεται όταν επιλεγεί «Υπόλοιπο λογαριασμού» (ή λάθος αν δεν φτάνει) -->
+    <!-- Balance shown when «Υπόλοιπο λογαριασμού» (account balance) is selected (or an error if it is not enough) -->
     <Label fx:id="paymentInfoLabel" styleClass="label-secondary" wrapText="true"/>
     <Button fx:id="topUpLink" text="Φόρτιση υπολοίπου →" onAction="#onTopUp" styleClass="link"/>
 
-    <!-- Κενό που σπρώχνει κόστος και κουμπί στο κάτω μέρος -->
+    <!-- Spacer that pushes the cost and the button to the bottom -->
     <Region VBox.vgrow="ALWAYS"/>
 
-    <!-- 6. Κόστος -->
+    <!-- 6. Cost -->
     <Region styleClass="divider"/>
     <HBox alignment="CENTER_LEFT">
         <Label text="Κόστος"/>
@@ -81,7 +81,7 @@
         <Label fx:id="costLabel" text="1,70€" styleClass="heading"/>
     </HBox>
 
-    <!-- 7. Συνέχεια -->
+    <!-- 7. Continue -->
     <Button text="Συνέχεια" onAction="#onContinue" defaultButton="true"
             styleClass="primary" maxWidth="Infinity"/>
 </VBox>

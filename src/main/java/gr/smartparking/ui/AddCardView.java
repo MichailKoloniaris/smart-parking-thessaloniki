@@ -16,20 +16,20 @@ import java.time.YearMonth;
 import java.util.function.Function;
 
 /**
- * Οθόνη «Νέα κάρτα» (από το Πορτοφόλι). Χωρίς κάτω μπάρα, όπως η Κράτηση: εστιασμένη εργασία.
+ * «Νέα κάρτα» (New card) screen (opened from the Wallet). No bottom bar, like Booking: a focused task.
  *
- * Πρόληψη λαθών (Nielsen):
- *   - στον αριθμό και στη λήξη γράφονται μόνο ψηφία, και τα κενά/η κάθετος μπαίνουν μόνα τους
- *     (4242 4242 4242 4242, 08/28), όπως είναι τυπωμένα στην κάρτα
- *   - το είδος της κάρτας (Visa, Mastercard...) φαίνεται αμέσως μόλις γράψεις τα πρώτα ψηφία
- * Ανάκαμψη από λάθη: κάθε πεδίο έχει το δικό του μήνυμα από κάτω, και το πρώτο λάθος πεδίο παίρνει το focus.
+ * Error prevention (Nielsen):
+ *   - only digits are typed in the number and expiry fields; spaces / the slash are inserted automatically
+ *     (4242 4242 4242 4242, 08/28), as printed on the card
+ *   - the card brand (Visa, Mastercard...) appears as soon as you type the first digits
+ * Error recovery: each field has its own message below it, and the first invalid field gets the focus.
  */
 public final class AddCardView {
 
     private final TextField numberField = new TextField();
     private final TextField holderField = new TextField();
     private final TextField expiryField = new TextField();
-    private final PasswordField cvvField = new PasswordField();   // το CVV δεν φαίνεται, όπως στις τράπεζες
+    private final PasswordField cvvField = new PasswordField();   // the CVV is hidden, as in banking apps
 
     private final Label numberError = errorLabel();
     private final Label holderError = errorLabel();
@@ -52,7 +52,7 @@ public final class AddCardView {
         Label title = new Label("Νέα κάρτα");
         title.getStyleClass().add("title");
 
-        // --- Αριθμός: ομάδες των 4 ψηφίων (American Express: 4-6-5) ---
+        // --- Number: groups of 4 digits (American Express: 4-6-5) ---
         numberField.setPromptText("1234 5678 9012 3456");
         numberField.setTextFormatter(digitsFormatter(19, AddCardView::groupCardNumber));
         brandLabel.getStyleClass().add("label-secondary");
@@ -69,10 +69,10 @@ public final class AddCardView {
         HBox numberHeader = new HBox(numberLabel, spacer, brandLabel);
         numberHeader.setAlignment(Pos.BASELINE_LEFT);
 
-        // --- Όνομα ---
+        // --- Name ---
         holderField.setPromptText("N. PAPADOPOULOS");
 
-        // --- Λήξη ΜΜ/ΕΕ και CVV, δίπλα-δίπλα ---
+        // --- Expiry MM/YY and CVV, side by side ---
         expiryField.setPromptText("ΜΜ/ΕΕ");
         expiryField.setTextFormatter(digitsFormatter(4,
                 d -> d.length() <= 2 ? d : d.substring(0, 2) + "/" + d.substring(2)));
@@ -88,7 +88,7 @@ public final class AddCardView {
         cvvBox.setPrefWidth(0);
         HBox expiryCvv = new HBox(12, expiryBox, cvvBox);
 
-        // Το μήνυμα λάθους ενός πεδίου σβήνει μόλις ο χρήστης αρχίσει να το διορθώνει
+        // A field's error message disappears as soon as the user starts correcting it
         clearOnEdit(numberField, numberError);
         clearOnEdit(holderField, holderError);
         clearOnEdit(expiryField, expiryError);
@@ -125,7 +125,7 @@ public final class AddCardView {
         ok &= check(expiryField, expiryError, CardValidator.validateExpiry(expiryField.getText(), YearMonth.now()));
         ok &= check(cvvField, cvvError, CardValidator.validateCvv(cvvField.getText(), number));
         if (!ok) {
-            // focus στο πρώτο πεδίο με λάθος
+            // focus on the first invalid field
             for (TextField f : new TextField[]{numberField, holderField, expiryField, cvvField}) {
                 if (f.getStyleClass().contains("error")) {
                     f.requestFocus();
@@ -138,7 +138,7 @@ public final class AddCardView {
         PaymentCard card = CardValidator.toCard(number, expiryField.getText(), holderField.getText());
         try {
             DataStore.get().getWallet().addCard(card);
-        } catch (IllegalStateException ex) {   // ίδια κάρτα υπάρχει ήδη
+        } catch (IllegalStateException ex) {   // the same card already exists
             formError.setText(ex.getMessage());
             formError.setManaged(true);
             formError.setVisible(true);
@@ -148,7 +148,7 @@ public final class AddCardView {
         Navigator.goTo(Screen.WALLET);
     }
 
-    /** Δείχνει ή κρύβει το λάθος ενός πεδίου. Επιστρέφει true αν δεν υπάρχει λάθος. */
+    /** Shows or hides a field's error. Returns true if there is no error. */
     private static boolean check(TextField field, Label errorLabel, String error) {
         field.getStyleClass().remove("error");
         if (error == null) {
@@ -187,17 +187,17 @@ public final class AddCardView {
     }
 
     /**
-     * TextFormatter που κρατά μόνο ψηφία (έως maxDigits) και τα ξαναγράφει με τη μορφή του format
-     * (κενά ή κάθετο). Ο κέρσορας μένει μετά από το ίδιο ψηφίο, ακόμα κι αν διορθώνεις στη μέση.
+     * TextFormatter that keeps only digits (up to maxDigits) and rewrites them in the given format
+     * (spaces or a slash). The caret stays after the same digit, even when editing in the middle.
      */
     private static TextFormatter<String> digitsFormatter(int maxDigits, Function<String, String> format) {
         return new TextFormatter<>(change -> {
             if (!change.isContentChange()) return change;
             String newText = change.getControlNewText();
             String digits = newText.replaceAll("\\D", "");
-            if (digits.length() > maxDigits) return null;   // αγνοούμε τα επιπλέον ψηφία
+            if (digits.length() > maxDigits) return null;   // ignore the extra digits
 
-            // Πόσα ψηφία υπάρχουν πριν από τον κέρσορα στο νέο κείμενο
+            // How many digits there are before the caret in the new text
             int caret = Math.min(change.getControlNewText().length(), change.getCaretPosition());
             int digitsBeforeCaret = newText.substring(0, caret).replaceAll("\\D", "").length();
 
@@ -220,7 +220,7 @@ public final class AddCardView {
         l.setWrapText(true);
         l.getStyleClass().add("error-text");
         l.setVisible(false);
-        l.setManaged(false);   // δεν πιάνει χώρο όταν δεν υπάρχει λάθος
+        l.setManaged(false);   // takes no space when there is no error
         return l;
     }
 

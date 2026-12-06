@@ -47,7 +47,7 @@ class ParkingSessionTest {
         ParkingSession s = new ParkingSession(koromila, "ΝΖΚ-1234", 2, tenOClock);
         assertFalse(s.canExtend(2));
         assertThrows(IllegalStateException.class, () -> s.extend(2));
-        assertEquals(2, s.getHours());   // δεν άλλαξε τίποτα
+        assertEquals(2, s.getHours());   // nothing changed
     }
 
     @Test

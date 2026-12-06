@@ -18,8 +18,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Η λογική της οθόνης Ενεργής στάθμευσης (active.fxml): αντίστροφη μέτρηση,
- * παράταση κατά 1 ώρα και λήξη με παράθυρο επιβεβαίωσης.
+ * Logic of the Active parking screen (active.fxml): countdown,
+ * extension by 1 hour and ending with a confirmation dialog.
  */
 public class ActiveController {
 
@@ -40,11 +40,11 @@ public class ActiveController {
 
     @FXML
     private void initialize() {
-        // Ποιο κουτί φαίνεται: με ή χωρίς ενεργή στάθμευση
+        // Which box is shown: with or without an active session
         session = DataStore.get().getCurrentSession();
         boolean hasSession = session != null && session.isActive();
         activeBox.setVisible(hasSession);
-        activeBox.setManaged(hasSession);   // managed=false: δεν πιάνει καθόλου χώρο
+        activeBox.setManaged(hasSession);   // managed=false: takes up no space at all
         emptyBox.setVisible(!hasSession);
         emptyBox.setManaged(!hasSession);
         if (!hasSession) return;
@@ -53,18 +53,18 @@ public class ActiveController {
 
         refresh();
 
-        // Αντίστροφη μέτρηση: καλεί refresh() κάθε 1 δευτερόλεπτο, στο UI thread
+        // Countdown: calls refresh() every 1 second, on the UI thread
         timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> refresh()));
         timeline.setCycleCount(Animation.INDEFINITE);
         timeline.play();
 
-        // Σταματά όταν φύγει η οθόνη (π.χ. άλλο tab), αλλιώς θα έτρεχε για πάντα
+        // Stops when the screen goes away (e.g. another tab), otherwise it would run forever
         activeBox.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene == null) timeline.stop();
         });
     }
 
-    /** Ενημερώνει χρόνο, ώρα λήξης, banner και κουμπί παράτασης. */
+    /** Updates the remaining time, end time, banner and extend button. */
     private void refresh() {
         java.time.Duration left = java.time.Duration.between(LocalDateTime.now(), session.getEnd());
         String endTime = session.getEnd().format(TIME);
@@ -81,42 +81,42 @@ public class ActiveController {
 
         extendButton.setText(String.format(Locale.forLanguageTag("el"),
                 "Παράταση +1 ώρα · %.2f€", session.getZone().getPricePerHour()));
-        extendButton.setDisable(!session.canExtend(1));   // στο όριο ωρών της ζώνης
+        extendButton.setDisable(!session.canExtend(1));   // at the zone's hour limit
     }
 
     @FXML
     private void onExtend() {
         try {
             if (!session.canExtend(1)) {
-                session.extend(1);   // πετάει IllegalStateException με το μήνυμα του ορίου
+                session.extend(1);   // throws IllegalStateException with the limit message
             }
-            // Πρώτα η πληρωμή (αν είναι με υπόλοιπο και δεν φτάνει, σταματάμε εδώ χωρίς παράταση)
+            // Payment first (if paying by balance and it is not enough, we stop here without extending)
             DataStore.get().payForExtension(1);
             session.extend(1);
-            DataStore.get().saveParkings();   // η νέα ώρα λήξης να μείνει και μετά το κλείσιμο
+            DataStore.get().saveParkings();   // so the new end time persists after the app is closed
             showMessage("Η στάθμευση παρατάθηκε κατά 1 ώρα.", "success-text");
             refresh();
         } catch (IllegalStateException ex) {
-            // π.χ. «Το όριο της ζώνης είναι 4 ώρες.» ή «Το υπόλοιπο δεν φτάνει: λείπουν 0,40€.»
+            // e.g. «Το όριο της ζώνης είναι 4 ώρες.» or «Το υπόλοιπο δεν φτάνει: λείπουν 0,40€.»
             showMessage(ex.getMessage(), "error-text");
         }
     }
 
     @FXML
     private void onEnd() {
-        // Παράθυρο στο στυλ της εφαρμογής (ConfirmDialog). Περιμένει την απάντηση: true = "Λήξη τώρα"
+        // Dialog in the app's style (ConfirmDialog). Waits for the answer: true = "Λήξη τώρα" (End now)
         boolean confirmed = ConfirmDialog.show(endButton,
                 "Λήξη στάθμευσης;",
                 "Η θέση θα αποδεσμευτεί και η στάθμευση θα μπει στο Ιστορικό.",
                 "Λήξη τώρα", "Άκυρο");
         if (confirmed) {
             timeline.stop();
-            DataStore.get().endCurrentSession();   // λήξη + Ιστορικό + αποθήκευση σε αρχείο
+            DataStore.get().endCurrentSession();   // end + History + save to file
             Navigator.goTo(Screen.HISTORY);
         }
     }
 
-    /** Μήνυμα κάτω από τον κύκλο, πράσινο (success-text) ή κόκκινο (error-text). */
+    /** Message below the circle, green (success-text) or red (error-text). */
     private void showMessage(String text, String styleClass) {
         messageLabel.setText(text);
         messageLabel.getStyleClass().removeAll("success-text", "error-text");

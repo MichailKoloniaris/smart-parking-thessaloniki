@@ -21,24 +21,24 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Οθόνη Πορτοφόλι: υπόλοιπο, φόρτιση υπολοίπου, αποθηκευμένες κάρτες, τελευταίες κινήσεις.
+ * Wallet screen: balance, balance top-up, saved cards, recent transactions.
  *
- * Φόρτιση: ο χρήστης διαλέγει ποσό (μεγάλα κουμπιά, όχι πληκτρολόγηση: λιγότερα λάθη)
- * και πηγή (Apple Pay ή μία κάρτα του). Πριν τη χρέωση ζητείται επιβεβαίωση.
- * Όλα είναι προσομοίωση: δεν γίνεται καμία πραγματική χρέωση.
- * Φτιάχνεται από κώδικα (όπως η Αναζήτηση), γιατί οι κάρτες και οι κινήσεις είναι δυναμικές.
+ * Top-up: the user picks an amount (large buttons, no typing: fewer errors)
+ * and a source (Apple Pay or one of their cards). Confirmation is asked before charging.
+ * Everything is simulated: no real charge is ever made.
+ * Built in code (like Search), because the cards and transactions are dynamic.
  */
 public final class WalletView {
 
     private static final Locale GREEK = Locale.forLanguageTag("el");
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE d/M, HH:mm", GREEK);
-    private static final long[] AMOUNTS = {500, 1000, 2000, 5000};   // σε λεπτά
+    private static final long[] AMOUNTS = {500, 1000, 2000, 5000};   // in cents
     private static final int SHOWN_TRANSACTIONS = 5;
 
-    /** Μήνυμα επιτυχίας για την επόμενη φορά που θα φανεί η οθόνη (π.χ. «Η κάρτα προστέθηκε»). */
+    /** Success message for the next time the screen is shown (e.g. «Η κάρτα προστέθηκε»). */
     private static String flash;
     private static long lastAmount = 1000;
-    /** Πού γυρίζει το «← Πίσω» (Αναζήτηση ή Κράτηση, ανάλογα από πού ήρθε ο χρήστης). */
+    /** Where «← Πίσω» (Back) returns to (Search or Booking, depending on where the user came from). */
     private static Screen returnTo = Screen.SEARCH;
 
     private final Wallet wallet = DataStore.get().getWallet();
@@ -52,13 +52,13 @@ public final class WalletView {
         return new WalletView().build();
     }
 
-    /** Ανοίγει το Πορτοφόλι· το «← Πίσω» θα γυρίσει στην οθόνη from. */
+    /** Opens the Wallet; «← Πίσω» (Back) will return to the screen from. */
     public static void open(Screen from) {
         returnTo = from;
         Navigator.goTo(Screen.WALLET);
     }
 
-    /** Το καλούν άλλες οθόνες πριν έρθουν εδώ, ώστε ο χρήστης να δει επιβεβαίωση. */
+    /** Called by other screens before coming here, so the user sees a confirmation. */
     public static void showMessageNextTime(String message) {
         flash = message;
     }
@@ -79,7 +79,7 @@ public final class WalletView {
             done.setMaxWidth(Double.MAX_VALUE);
             done.getStyleClass().add("banner-success");
             content.getChildren().add(done);
-            flash = null;   // φαίνεται μία φορά
+            flash = null;   // shown once
         }
 
         content.getChildren().addAll(
@@ -97,7 +97,7 @@ public final class WalletView {
         return scroll;
     }
 
-    // ---------- Υπόλοιπο ----------
+    // ---------- Balance ----------
 
     private VBox balanceCard() {
         Label caption = new Label("Διαθέσιμο υπόλοιπο");
@@ -109,7 +109,7 @@ public final class WalletView {
         return card;
     }
 
-    // ---------- Φόρτιση ----------
+    // ---------- Top-up ----------
 
     private VBox topUpSection() {
         HBox amounts = new HBox(8);
@@ -125,14 +125,14 @@ public final class WalletView {
         }
         amountGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
             if (newT == null) {
-                oldT.setSelected(true);   // πάντα ένα ποσό επιλεγμένο
+                oldT.setSelected(true);   // always one amount selected
                 return;
             }
             lastAmount = (long) newT.getUserData();
             updateTopUpButton();
         });
 
-        // Πηγή φόρτισης: Apple Pay ή κάρτα (όχι το ίδιο το υπόλοιπο)
+        // Top-up source: Apple Pay or a card (not the balance itself)
         sourceBox.getItems().add(PaymentMethod.applePay());
         for (PaymentCard card : wallet.getCards()) sourceBox.getItems().add(PaymentMethod.card(card));
         sourceBox.getSelectionModel().selectFirst();
@@ -166,10 +166,10 @@ public final class WalletView {
         wallet.topUp(lastAmount, source.getLabel(), LocalDateTime.now());
         flash = "Φορτίστηκαν " + amount + " με " + source.getLabel() + ". Νέο υπόλοιπο: "
                 + Money.format(wallet.getBalanceCents()) + ".";
-        Navigator.goTo(Screen.WALLET);   // ξαναχτίζει την οθόνη με το νέο υπόλοιπο
+        Navigator.goTo(Screen.WALLET);   // rebuilds the screen with the new balance
     }
 
-    // ---------- Κάρτες ----------
+    // ---------- Cards ----------
 
     private VBox cardsSection() {
         VBox box = new VBox();
@@ -185,7 +185,7 @@ public final class WalletView {
             Label info = new Label("Λήγει " + card.getExpiryText() + " · " + card.getHolder());
             info.getStyleClass().add("label-secondary");
             VBox text = new VBox(2, name, info);
-            text.setMinWidth(0);   // αν δεν χωράει, κόβεται το όνομα και όχι το κουμπί
+            text.setMinWidth(0);   // if it does not fit, the name is truncated, not the button
 
             Button remove = new Button("Αφαίρεση");
             remove.getStyleClass().addAll("link", "small");
@@ -217,7 +217,7 @@ public final class WalletView {
         return box;
     }
 
-    // ---------- Κινήσεις ----------
+    // ---------- Transactions ----------
 
     private VBox transactionsSection() {
         VBox box = new VBox();
@@ -247,10 +247,10 @@ public final class WalletView {
         return box;
     }
 
-    // ---------- Βοηθητικά ----------
+    // ---------- Helpers ----------
 
     private static Label sectionTitle(String text) {
-        // Στα ελληνικά τα κεφαλαία γράφονται χωρίς τόνους: «ΦΟΡΤΙΣΗ», όχι «ΦΌΡΤΙΣΗ»
+        // In Greek, capitals are written without accents: «ΦΟΡΤΙΣΗ», not «ΦΌΡΤΙΣΗ»
         String upper = Normalizer.normalize(text.toUpperCase(GREEK), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         Label l = new Label(upper);
         l.getStyleClass().add("section-title");

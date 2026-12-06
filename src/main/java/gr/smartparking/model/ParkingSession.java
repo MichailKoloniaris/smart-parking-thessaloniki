@@ -3,21 +3,21 @@ package gr.smartparking.model;
 import java.time.LocalDateTime;
 
 /**
- * Μια στάθμευση: ποια ζώνη, ποια πινακίδα, πόσες ώρες, από πότε.
+ * A parking session: which zone, which plate, how many hours, since when.
  *
- * Κανόνες (από την ανάλυση):
- *   - κόστος = ώρες × τιμή ζώνης
- *   - παράταση επιτρέπεται μόνο αν η συνολική διάρκεια δεν ξεπερνά το όριο της ζώνης
- *   - όταν ο χρήστης πατά «Λήξη», η στάθμευση σταματά να είναι ενεργή
+ * Rules (from the analysis):
+ *   - cost = hours × zone price
+ *   - an extension is allowed only if the total duration does not exceed the zone's limit
+ *   - when the user taps «Λήξη» (End), the session is no longer active
  */
 public class ParkingSession {
 
-    // Δεν αλλάζουν ποτέ μετά τη δημιουργία.
+    // Never change after creation.
     private final Zone zone;
     private final String plate;
     private final LocalDateTime start;
 
-    // Αλλάζουν: οι ώρες με την παράταση, το active με τη λήξη.
+    // These change: hours on extension, active when the session ends.
     private int hours;
     private boolean active;
 
@@ -26,7 +26,7 @@ public class ParkingSession {
         this.plate = plate;
         this.hours = hours;
         this.start = start;
-        this.active = true;   // μια νέα στάθμευση ξεκινά ενεργή
+        this.active = true;   // a new session starts out active
     }
 
     public Zone getZone() { return zone; }
@@ -34,24 +34,24 @@ public class ParkingSession {
     public int getHours() { return hours; }
     public LocalDateTime getStart() { return start; }
 
-    /** Πότε λήγει. Το LocalDateTime είναι immutable: plusHours επιστρέφει νέο αντικείμενο. */
+    /** When it expires. LocalDateTime is immutable: plusHours returns a new object. */
     public LocalDateTime getEnd() {
         return start.plusHours(hours);
     }
 
-    /** Συνολικό κόστος σε €. */
+    /** Total cost in €. */
     public double getCost() {
         return hours * zone.getPricePerHour();
     }
 
-    /** true αν μετά την παράταση δεν ξεπερνάμε το όριο της ζώνης (ίσο επιτρέπεται). */
+    /** true if after the extension we do not exceed the zone's limit (equal is allowed). */
     public boolean canExtend(int extraHours) {
         return extraHours > 0 && hours + extraHours <= zone.getMaxHours();
     }
 
     /**
-     * Προσθέτει ώρες. Ο έλεγχος γίνεται ΠΡΙΝ την αλλαγή, ώστε μια αποτυχημένη
-     * παράταση να μην αφήνει τη στάθμευση μισο-αλλαγμένη.
+     * Adds hours. The check happens BEFORE the change, so that a failed
+     * extension does not leave the session half-modified.
      */
     public void extend(int extraHours) {
         if (!canExtend(extraHours)) {
@@ -61,7 +61,7 @@ public class ParkingSession {
         hours += extraHours;
     }
 
-    /** Ο χρήστης πάτησε «Λήξη». */
+    /** The user tapped «Λήξη» (End). */
     public void end() {
         active = false;
     }

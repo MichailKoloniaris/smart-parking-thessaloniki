@@ -14,7 +14,7 @@ class CardValidatorTest {
     void acceptsValidTestCards() {
         assertNull(CardValidator.validateNumber("4242 4242 4242 4242"));   // Visa
         assertNull(CardValidator.validateNumber("5555555555554444"));      // Mastercard
-        assertNull(CardValidator.validateNumber("2223003122003222"));      // Mastercard (σειρά 2)
+        assertNull(CardValidator.validateNumber("2223003122003222"));      // Mastercard (2-series)
         assertNull(CardValidator.validateNumber("3782 822463 10005"));     // American Express
     }
 
@@ -33,13 +33,13 @@ class CardValidatorTest {
         assertEquals(CardValidator.MSG_NUMBER_DIGITS, CardValidator.validateNumber("4242 abcd"));
         assertEquals("Η κάρτα Visa έχει 16 ψηφία.", CardValidator.validateNumber("4242 4242 4242 424"));
         assertEquals(CardValidator.MSG_NUMBER_INVALID, CardValidator.validateNumber("4242 4242 4242 4243"));
-        // δύο γειτονικά ψηφία ανάποδα: το πιάνει ο Luhn
+        // two adjacent digits swapped: Luhn catches it
         assertEquals(CardValidator.MSG_NUMBER_INVALID, CardValidator.validateNumber("4242 4242 4242 2442"));
     }
 
     @Test
     void checksExpiry() {
-        assertNull(CardValidator.validateExpiry("12/26", NOW));   // ισχύει ως το τέλος του μήνα
+        assertNull(CardValidator.validateExpiry("12/26", NOW));   // valid until the end of the month
         assertNull(CardValidator.validateExpiry("0828", NOW));
         assertEquals(CardValidator.MSG_EXPIRY_PAST, CardValidator.validateExpiry("11/26", NOW));
         assertEquals(CardValidator.MSG_EXPIRY_MONTH, CardValidator.validateExpiry("13/27", NOW));

@@ -17,10 +17,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Οθόνη 5: Ιστορικό (Figma frame «5 Ιστορικό»).
+ * Screen 5: History (Figma frame «5 Ιστορικό»).
  *
- * Πάνω: σύνολο (πόσες στάθμευσεις, πόσα χρήματα) για την περίοδο που διάλεξε ο χρήστης.
- * Κάτω: λίστα, η πιο πρόσφατη πρώτη. Η λίστα ξαναχτίζεται όταν αλλάζει η περίοδος.
+ * Top: totals (how many sessions, how much money) for the period the user picked.
+ * Bottom: list, most recent first. The list is rebuilt when the period changes.
  */
 public final class HistoryView {
 
@@ -31,7 +31,7 @@ public final class HistoryView {
     private static final String LAST_7 = "Τελευταίες 7 ημέρες";
     private static final String LAST_30 = "Τελευταίες 30 ημέρες";
     private static final String ALL = "Όλες";
-    private static String lastPeriod = LAST_30;   // θυμάται την επιλογή
+    private static String lastPeriod = LAST_30;   // remembers the selection
 
     private final Label countLabel = new Label();
     private final Label totalLabel = new Label();
@@ -48,7 +48,7 @@ public final class HistoryView {
         Label title = new Label("Ιστορικό");
         title.getStyleClass().add("title");
 
-        // --- Σύνολο ---
+        // --- Totals ---
         countLabel.getStyleClass().add("total-label");
         totalLabel.getStyleClass().add("title");
         Region spacer = new Region();
@@ -57,7 +57,7 @@ public final class HistoryView {
         totalCard.setAlignment(Pos.CENTER_LEFT);
         totalCard.getStyleClass().add("summary-card");
 
-        // --- Περίοδος ---
+        // --- Period ---
         periodBox.getItems().addAll(LAST_7, LAST_30, ALL);
         periodBox.setValue(lastPeriod);
         periodBox.setMaxWidth(Double.MAX_VALUE);
@@ -114,7 +114,7 @@ public final class HistoryView {
         }
     }
 
-    /** Μία γραμμή: ζώνη + κόστος, από κάτω ημέρα · ώρες · πινακίδα. */
+    /** One row: zone + cost, below it day · hours · plate. */
     private Parent row(ParkingSession s) {
         Label zone = new Label(s.getZone().getName());
         zone.getStyleClass().add("heading");

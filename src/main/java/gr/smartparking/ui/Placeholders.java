@@ -11,14 +11,14 @@ import javafx.scene.layout.VBox;
 
 
 /**
- * ΠΡΟΣΩΡΙΝΕΣ οθόνες, μόνο για να δοκιμάσουμε την πλοήγηση από την πρώτη μέρα.
- * Κάθε μία θα αντικατασταθεί από την πραγματική οθόνη (και στο τέλος η κλάση σβήνεται).
+ * TEMPORARY screens, only for testing navigation from day one.
+ * Each one will be replaced by the real screen (and in the end this class is deleted).
  */
 public final class Placeholders {
 
     private Placeholders() { }
 
-    /** Για οθόνες FXML που δεν έχουν φτιαχτεί ακόμα (booking.fxml, active.fxml). */
+    /** For FXML screens that have not been created yet (booking.fxml, active.fxml). */
     public static Parent missing(Screen screen, String fxml) {
         VBox box = screen(title(screen),
                 "Εδώ θα φορτωθεί το δικό σου " + fxml + " μόλις το φτιάξεις στον φάκελο "
@@ -29,7 +29,7 @@ public final class Placeholders {
         return box;
     }
 
-    /** Αν το FXML σου έχει λάθος, το βλέπεις εδώ αντί να κρασάρει η εφαρμογή. */
+    /** If your FXML has an error, you see it here instead of the app crashing. */
     public static Parent error(Screen screen, Exception e) {
         Throwable root = e;
         while (root.getCause() != null) root = root.getCause();

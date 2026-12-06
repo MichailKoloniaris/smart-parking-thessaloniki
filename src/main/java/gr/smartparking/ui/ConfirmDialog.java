@@ -19,26 +19,26 @@ import javafx.stage.StageStyle;
 import javafx.stage.Window;
 
 /**
- * Παράθυρο επιβεβαίωσης στο στυλ της εφαρμογής (αντί για το γκρι Alert της JavaFX).
- * Σκουραίνει όλη την οθόνη και δείχνει στη μέση μια κάρτα με τίτλο, μήνυμα και δύο κουμπιά,
- * όπως τα modal των εφαρμογών κινητού.
+ * Confirmation dialog in the app's style (instead of JavaFX's grey Alert).
+ * Dims the whole screen and shows a card in the middle with a title, a message and two buttons,
+ * like the modals of mobile apps.
  *
- * Χρήση:  if (ConfirmDialog.show(κάποιοNode, "Τίτλος", "Μήνυμα", "Ναι", "Άκυρο")) { ... }
+ * Usage:  if (ConfirmDialog.show(someNode, "Title", "Message", "Yes", "Cancel")) { ... }
  */
 public final class ConfirmDialog {
 
     private ConfirmDialog() { }
 
     /**
-     * Δείχνει το παράθυρο και περιμένει την απάντηση (όπως το showAndWait του Alert).
+     * Shows the dialog and waits for the answer (like Alert's showAndWait).
      *
-     * @param owner       οποιοδήποτε στοιχείο της τρέχουσας οθόνης (π.χ. ένα κουμπί)
-     * @return true αν πατήθηκε το κουμπί επιβεβαίωσης, false αν Άκυρο ή Esc
+     * @param owner       any node of the current screen (e.g. a button)
+     * @return true if the confirm button was pressed, false on Cancel or Esc
      */
     public static boolean show(Node owner, String title, String message,
                                String confirmText, String cancelText) {
         Window ownerWindow = owner.getScene().getWindow();
-        boolean[] confirmed = {false};   // πίνακας ώστε να αλλάζει μέσα από τα lambdas
+        boolean[] confirmed = {false};   // an array so it can be changed from inside the lambdas
 
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("heading");
@@ -54,7 +54,7 @@ public final class ConfirmDialog {
         confirmButton.getStyleClass().add("primary");
         for (Button b : new Button[]{cancelButton, confirmButton}) {
             b.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(b, Priority.ALWAYS);   // τα δύο κουμπιά μοιράζονται το πλάτος
+            HBox.setHgrow(b, Priority.ALWAYS);   // the two buttons share the width
         }
 
         HBox buttons = new HBox(12, cancelButton, confirmButton);
@@ -65,7 +65,7 @@ public final class ConfirmDialog {
         card.setMaxHeight(VBox.USE_PREF_SIZE);
         VBox.setMargin(buttons, new Insets(12, 0, 0, 0));
 
-        // Φόντο: "φωτογραφία" (snapshot) της τρέχουσας οθόνης, με σκούρο στρώμα από πάνω
+        // Background: a "photo" (snapshot) of the current screen, with a dark layer on top
         Scene appScene = owner.getScene();
         ImageView background = new ImageView(appScene.getRoot().snapshot(null, null));
         StackPane dim = new StackPane(card);
@@ -73,15 +73,15 @@ public final class ConfirmDialog {
         StackPane.setAlignment(card, Pos.CENTER);
         StackPane overlay = new StackPane(background, dim);
 
-        // Ξεχωριστό παράθυρο χωρίς πλαίσιο, ακριβώς πάνω από το περιεχόμενο της εφαρμογής
+        // Separate undecorated window, exactly on top of the app's content
         Stage stage = new Stage(StageStyle.UNDECORATED);
         stage.initOwner(ownerWindow);
-        stage.initModality(Modality.WINDOW_MODAL);   // η εφαρμογή από κάτω δεν δέχεται κλικ
+        stage.initModality(Modality.WINDOW_MODAL);   // the app underneath does not accept clicks
 
         Scene scene = new Scene(overlay, appScene.getWidth(), appScene.getHeight());
         scene.getStylesheets().add(App.class.getResource("ui/app.css").toExternalForm());
         stage.setScene(scene);
-        stage.setX(ownerWindow.getX() + appScene.getX());   // ίδια θέση με το περιεχόμενο της εφαρμογής
+        stage.setX(ownerWindow.getX() + appScene.getX());   // same position as the app's content
         stage.setY(ownerWindow.getY() + appScene.getY());
 
         cancelButton.setOnAction(e -> stage.close());
@@ -93,7 +93,7 @@ public final class ConfirmDialog {
             if (e.getCode() == KeyCode.ESCAPE) stage.close();
         });
 
-        // ασφαλής επιλογή: το focus ξεκινά στο Άκυρο, ώστε το Enter να μη λήγει κατά λάθος
+        // safe default: focus starts on Cancel, so that Enter does not end the session by accident
         stage.setOnShown(e -> cancelButton.requestFocus());
         stage.showAndWait();
         return confirmed[0];

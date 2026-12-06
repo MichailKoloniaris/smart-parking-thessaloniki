@@ -1,7 +1,7 @@
 /*
- * Βασικό στυλ της εφαρμογής. Τα χρώματα είναι τα ίδια με το Figma (Design page).
- * Στη JavaFX οι ιδιότητες CSS ξεκινούν με -fx-. Τα "-primary" κ.λπ. είναι μεταβλητές
- * (looked-up colors): τις ορίζουμε μία φορά στο .root και τις χρησιμοποιούμε παντού.
+ * Base style of the app. The colours are the same as in Figma (Design page).
+ * In JavaFX, CSS properties start with -fx-. "-primary" etc. are variables
+ * (looked-up colors): we define them once in .root and use them everywhere.
  */
 .root {
     -primary: #1B4F8A;
@@ -22,20 +22,20 @@
 
 .label { -fx-text-fill: -text; }
 
-/* Τυπογραφία (text styles του Figma) */
+/* Typography (Figma text styles) */
 .title   { -fx-font-size: 28px; -fx-font-weight: bold; }
 .heading { -fx-font-size: 20px; -fx-font-weight: bold; }
 .label-secondary { -fx-font-size: 15px; -fx-text-fill: -text-secondary; }
 .timer   { -fx-font-size: 56px; -fx-font-weight: bold; }
 
-/* Κουμπιά: ύψος τουλάχιστον 48px (μεγάλοι στόχοι αφής, Fitts) */
+/* Buttons: at least 48px tall (large touch targets, Fitts) */
 .button {
     -fx-font-size: 18px;
     -fx-min-height: 48px;
     -fx-background-radius: 12;
     -fx-border-radius: 12;
-    -fx-border-color: transparent;   /* το περίγραμμα υπάρχει πάντα (διάφανο), */
-    -fx-border-width: 2;             /* ώστε στο focus να αλλάζει μόνο το χρώμα και όχι το μέγεθος */
+    -fx-border-color: transparent;   /* the border is always there (transparent), */
+    -fx-border-width: 2;             /* so on focus only the colour changes, not the size */
     -fx-cursor: hand;
 }
 .button.primary {
@@ -53,13 +53,13 @@
 .button.link {
     -fx-background-color: transparent;
     -fx-text-fill: -primary;
-    -fx-padding: 4 12 4 12;          /* χώρος ανάμεσα στο κείμενο και στο περίγραμμα του focus */
+    -fx-padding: 4 12 4 12;          /* space between the text and the focus border */
     -fx-min-height: 32px;
-    -fx-translate-x: -12;            /* το κείμενο μένει στοιχισμένο με τον τίτλο από κάτω */
+    -fx-translate-x: -12;            /* the text stays aligned with the title below */
 }
 .button:focused { -fx-border-color: -primary; }
 
-/* Πεδία κειμένου, και κατάσταση λάθους (frame 2b) */
+/* Text fields, and error state (frame 2b) */
 .text-field {
     -fx-font-size: 18px;
     -fx-min-height: 52px;
@@ -73,19 +73,19 @@
 .error-text { -fx-text-fill: -error; -fx-font-size: 15px; }
 .success-text { -fx-text-fill: -success; -fx-font-size: 15px; }
 
-/* Κάρτα (ζώνη, σύνοψη) */
+/* Card (zone, summary) */
 .card {
     -fx-background-color: -surface;
     -fx-background-radius: 12;
     -fx-padding: 16;
 }
 
-/* Πρόβλεψη: το χρώμα συνοδεύεται πάντα από κείμενο και ποσοστό */
+/* Forecast: colour is always accompanied by text and a percentage */
 .forecast-high   { -fx-text-fill: -success; }
 .forecast-medium { -fx-text-fill: -warning; }
 .forecast-low    { -fx-text-fill: -error; }
 
-/* Κάτω μπάρα πλοήγησης */
+/* Bottom navigation bar */
 .bottom-bar {
     -fx-background-color: white;
     -fx-border-color: -border transparent transparent transparent;
@@ -97,15 +97,15 @@
     -fx-font-size: 15px;
     -fx-min-height: 56px;
 }
-.tab-button:focused { -fx-border-color: transparent; }   /* η επιλογή φαίνεται ήδη με χρώμα + έντονα */
+.tab-button:focused { -fx-border-color: transparent; }   /* the selection is already shown with colour + bold */
 .tab-button.selected {
     -fx-text-fill: -primary;
     -fx-font-weight: bold;
-    -fx-border-color: -primary;      /* ίδιο πάχος (2px) με τα υπόλοιπα, άρα δεν αλλάζει μέγεθος */
-    -fx-background-color: #E8EEF6;   /* απαλό μπλε φόντο στο επιλεγμένο tab */
+    -fx-border-color: -primary;      /* same thickness (2px) as the others, so the size doesn't change */
+    -fx-background-color: #E8EEF6;   /* soft blue background on the selected tab */
 }
 
-/* ---------- Οθόνη 1: Αναζήτηση ---------- */
+/* ---------- Screen 1: Search ---------- */
 .search-header {
     -fx-border-color: transparent transparent -border transparent;
 }
@@ -137,7 +137,7 @@
 }
 .percent { -fx-font-size: 20px; -fx-font-weight: bold; }
 
-/* Μπάρα πρόβλεψης: χρώμα ανά επίπεδο */
+/* Forecast bar: colour per level */
 .progress-bar { -fx-pref-height: 12px; }
 .progress-bar > .track {
     -fx-background-color: #D5D9E0;
@@ -153,7 +153,7 @@
 .bar-medium > .bar { -fx-background-color: -warning; }
 .bar-low    > .bar { -fx-background-color: -error; }
 
-/* ---------- Οθόνη 2: Κράτηση (κουμπιά διάρκειας) ---------- */
+/* ---------- Screen 2: Booking (duration buttons) ---------- */
 .toggle-button {
     -fx-font-size: 18px;
     -fx-min-height: 52px;
@@ -173,7 +173,7 @@
 }
 .toggle-button:disabled { -fx-opacity: 0.4; }
 
-/* ---------- Οθόνη 3: Σύνοψη ---------- */
+/* ---------- Screen 3: Summary ---------- */
 .summary-card {
     -fx-background-color: white;
     -fx-background-radius: 12;
@@ -186,7 +186,7 @@
 .total-label { -fx-font-weight: bold; }
 .divider { -fx-min-height: 1; -fx-max-height: 1; -fx-background-color: -border; }
 
-/* ---------- Οθόνη 4: Ενεργή (για το δικό σου active.fxml) ---------- */
+/* ---------- Screen 4: Active (for your active.fxml) ---------- */
 .banner-success {
     -fx-background-color: #E8F2E9;
     -fx-border-color: -success;
@@ -196,15 +196,15 @@
 }
 .banner-success .label { -fx-text-fill: -success; -fx-font-weight: bold; }
 
-/* ---------- Οθόνη 5: Ιστορικό ---------- */
+/* ---------- Screen 5: History ---------- */
 .history-row {
     -fx-padding: 12 0 12 0;
     -fx-border-color: transparent transparent -border transparent;
 }
 
-/* ---------- Παράθυρο επιβεβαίωσης (ConfirmDialog) ---------- */
+/* ---------- Confirmation dialog (ConfirmDialog) ---------- */
 .dialog-overlay {
-    -fx-background-color: rgba(0, 0, 0, 0.45);   /* σκουραίνει την εφαρμογή από πίσω */
+    -fx-background-color: rgba(0, 0, 0, 0.45);   /* dims the app behind it */
     -fx-padding: 24;
 }
 .dialog-card {
@@ -215,7 +215,7 @@
 }
 .dialog-message { -fx-text-fill: -text-secondary; }
 
-/* ---------- Πορτοφόλι ---------- */
+/* ---------- Wallet ---------- */
 .balance-card {
     -fx-background-color: -primary;
     -fx-background-radius: 16;
@@ -228,7 +228,7 @@
 .amount-out { -fx-text-fill: -text; }
 .button.link.small { -fx-font-size: 15px; }
 
-/* Κουμπί υπολοίπου πάνω δεξιά στην Αναζήτηση (ανοίγει το Πορτοφόλι) */
+/* Balance button at the top right of Search (opens the Wallet) */
 .button.balance-chip {
     -fx-background-color: #E8EEF6;
     -fx-background-radius: 20;

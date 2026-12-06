@@ -1,11 +1,11 @@
 package gr.smartparking.model;
 
 /**
- * Το είδος της κάρτας, από τα πρώτα ψηφία του αριθμού (όπως κάνουν οι πραγματικές εφαρμογές).
- *   Visa:             ξεκινά από 4,             13/16/19 ψηφία, CVV 3 ψηφία
- *   Mastercard:       51-55 ή 2221-2720,        16 ψηφία,       CVV 3 ψηφία
- *   American Express: 34 ή 37,                  15 ψηφία,       CVV 4 ψηφία
- *   Άλλη:             οτιδήποτε άλλο,           12-19 ψηφία,    CVV 3 ψηφία
+ * The card brand, detected from the first digits of the number (as real apps do).
+ *   Visa:             starts with 4,            13/16/19 digits, CVV 3 digits
+ *   Mastercard:       51-55 or 2221-2720,       16 digits,       CVV 3 digits
+ *   American Express: 34 or 37,                 15 digits,       CVV 4 digits
+ *   Other:            anything else,            12-19 digits,    CVV 3 digits
  */
 public enum CardBrand {
     VISA("Visa", 3, 13, 16, 19),
@@ -26,7 +26,7 @@ public enum CardBrand {
     public String displayName() { return displayName; }
     public int cvvLength() { return cvvLength; }
 
-    /** Το συνηθισμένο μήκος (για το μήνυμα λάθους), π.χ. 16 για Visa. */
+    /** The usual length (for the error message), e.g. 16 for Visa. */
     public int typicalLength() {
         return this == VISA ? 16 : lengths[lengths.length - 1];
     }
@@ -38,7 +38,7 @@ public enum CardBrand {
         return false;
     }
 
-    /** Βρίσκει το είδος από τα ψηφία (χωρίς κενά). Με λίγα ψηφία επιστρέφει OTHER. */
+    /** Detects the brand from the digits (without spaces). With too few digits it returns OTHER. */
     public static CardBrand detect(String digits) {
         if (digits == null || digits.isEmpty()) return OTHER;
         if (digits.startsWith("4")) return VISA;

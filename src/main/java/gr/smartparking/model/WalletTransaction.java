@@ -2,7 +2,7 @@ package gr.smartparking.model;
 
 import java.time.LocalDateTime;
 
-/** Μια κίνηση του υπολοίπου: φόρτιση (θετικό ποσό) ή πληρωμή (αρνητικό ποσό). */
+/** A balance transaction: top-up (positive amount) or payment (negative amount). */
 public final class WalletTransaction {
 
     private final LocalDateTime time;

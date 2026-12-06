@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Έτοιμα τεστ για το PlateValidator. Δεν τα αλλάζεις: αλλάζεις τον κώδικα μέχρι να περνάνε. */
+/** Ready-made tests for PlateValidator. Don't change them: change the code until they pass. */
 class PlateValidatorTest {
 
     @Test
@@ -43,12 +43,12 @@ class PlateValidatorTest {
 
     @Test
     void wrongShapeIsFormatError() {
-        assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖΚ-12"));    // το 2b του Figma
+        assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖΚ-12"));    // Figma frame 2b
         assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖ-1234"));
         assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖΚΑ-1234"));
         assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖΚ-12345"));
         assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("1234-ΝΖΚ"));
-        assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖΚ-0123"));  // δεν ξεκινά από 0
+        assertEquals(PlateValidator.MSG_FORMAT, PlateValidator.validate("ΝΖΚ-0123"));  // does not start with 0
     }
 
     @Test

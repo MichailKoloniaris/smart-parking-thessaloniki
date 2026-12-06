@@ -1,8 +1,8 @@
 package gr.smartparking.data;
 
 /**
- * Τρία επίπεδα πρόβλεψης, όπως στις κάρτες του Figma.
- * Το χρώμα δεν είναι η μόνη ένδειξη: κάθε επίπεδο έχει και κείμενο (προσβασιμότητα).
+ * Three forecast levels, as on the Figma cards.
+ * Colour is not the only cue: each level also has text (accessibility).
  */
 public enum ForecastLevel {
     HIGH("Υψηλή πιθανότητα να βρεις θέση", "forecast-high"),
@@ -20,7 +20,7 @@ public enum ForecastLevel {
     public String text() { return text; }
     public String styleClass() { return styleClass; }
 
-    /** 60% και πάνω = Υψηλή, 35-59% = Μέτρια, κάτω από 35% = Χαμηλή. */
+    /** 60% and above = High, 35-59% = Medium, below 35% = Low. */
     public static ForecastLevel of(int percent) {
         if (percent >= 60) return HIGH;
         if (percent >= 35) return MEDIUM;

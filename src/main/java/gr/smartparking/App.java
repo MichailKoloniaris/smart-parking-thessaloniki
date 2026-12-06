@@ -5,8 +5,8 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 
 /**
- * Σημείο εκκίνησης της JavaFX. Η JavaFX καλεί τη start() αφού στήσει το παράθυρο (Stage).
- * Το παράθυρο έχει μέγεθος κινητού (390×844), όπως τα frames στο Figma.
+ * JavaFX entry point. JavaFX calls start() after it has set up the window (Stage).
+ * The window has a phone-sized resolution (390×844), like the frames in Figma.
  */
 public class App extends Application {
 

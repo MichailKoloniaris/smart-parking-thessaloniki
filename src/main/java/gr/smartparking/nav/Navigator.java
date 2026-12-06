@@ -22,13 +22,13 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Αλλάζει οθόνες μέσα στο ΙΔΙΟ παράθυρο.
+ * Switches screens inside the SAME window.
  *
- * Ιδέα: υπάρχει μία Scene με ρίζα ένα BorderPane.
- *   - center = η τρέχουσα οθόνη (την αντικαθιστούμε σε κάθε goTo)
- *   - bottom = η κάτω μπάρα με τα 3 κουμπιά (Αναζήτηση / Ενεργή / Ιστορικό)
+ * Idea: there is one Scene whose root is a BorderPane.
+ *   - center = the current screen (replaced on every goTo)
+ *   - bottom = the bottom bar with the 3 buttons (Αναζήτηση / Ενεργή / Ιστορικό = Search / Active / History)
  *
- * Από οποιοδήποτε σημείο (π.χ. από τον controller σου) γράφεις:
+ * From anywhere (e.g. from your controller) you write:
  *     Navigator.goTo(Screen.SUMMARY);
  */
 public final class Navigator {
@@ -50,8 +50,8 @@ public final class Navigator {
             if (screen.tabLabel() == null) continue;
             Button tab = new Button(screen.tabLabel());
             tab.getStyleClass().add("tab-button");
-            // Ίδιο πλάτος και για όλα τα κουμπιά, ανεξάρτητα από το μήκος του κειμένου
-            // (αλλιώς το έντονο κείμενο του επιλεγμένου tab τα μετακινεί λίγο).
+            // Same width for all buttons, regardless of the text length
+            // (otherwise the bold text of the selected tab shifts them slightly).
             tab.setMinWidth(0);
             tab.setPrefWidth(0);
             tab.setMaxWidth(Double.MAX_VALUE);
@@ -62,7 +62,7 @@ public final class Navigator {
         }
     }
 
-    /** Καλείται μία φορά από την App. Φτιάχνει τη Scene και δείχνει την Αναζήτηση. */
+    /** Called once from App. Builds the Scene and shows Search. */
     public static Scene createScene() {
         instance = new Navigator();
         Scene scene = new Scene(instance.root, WIDTH, HEIGHT);
@@ -71,12 +71,12 @@ public final class Navigator {
         return scene;
     }
 
-    /** Πήγαινε στην οθόνη screen. Η οθόνη φτιάχνεται από την αρχή κάθε φορά (φρέσκα δεδομένα). */
+    /** Go to the given screen. The screen is rebuilt from scratch every time (fresh data). */
     public static void goTo(Screen screen) {
         instance.show(screen);
     }
 
-    /** Ποια οθόνη φαίνεται τώρα. */
+    /** Which screen is currently shown. */
     public static Screen current() {
         return instance.current;
     }
@@ -91,7 +91,7 @@ public final class Navigator {
         });
     }
 
-    /** Φτιάχνει το περιεχόμενο κάθε οθόνης. Οι προσωρινές οθόνες αντικαθίστανται σταδιακά. */
+    /** Builds the content of each screen. The placeholder screens are being replaced step by step. */
     private Parent build(Screen screen) {
         if (screen.fxml() != null) {
             return loadFxml(screen);
@@ -107,9 +107,9 @@ public final class Navigator {
     }
 
     /**
-     * Φορτώνει ένα .fxml από src/main/resources/gr/smartparking/ui/.
-     * Αν δεν υπάρχει ακόμα, δείχνει προσωρινή οθόνη, ώστε η εφαρμογή να τρέχει πάντα.
-     * Αν το FXML έχει λάθος, δείχνει το λάθος μέσα στο παράθυρο (και ολόκληρο στην κονσόλα).
+     * Loads an .fxml from src/main/resources/gr/smartparking/ui/.
+     * If it does not exist yet, shows a placeholder screen, so the app always runs.
+     * If the FXML has an error, shows the error inside the window (and in full in the console).
      */
     private Parent loadFxml(Screen screen) {
         URL url = App.class.getResource("ui/" + screen.fxml());

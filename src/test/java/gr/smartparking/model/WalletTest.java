@@ -18,7 +18,7 @@ class WalletTest {
         w.pay(340, "Στάθμευση Ερμού", T.plusHours(1));
         assertEquals(660, w.getBalanceCents());
         assertEquals(2, w.getTransactions().size());
-        assertEquals(-340, w.getTransactions().get(0).getCents());   // πιο πρόσφατη πρώτη
+        assertEquals(-340, w.getTransactions().get(0).getCents());   // most recent first
         assertEquals("Φόρτιση με Apple Pay", w.getTransactions().get(1).getDescription());
     }
 
@@ -28,7 +28,7 @@ class WalletTest {
         w.topUp(500, "Apple Pay", T);
         IllegalStateException ex = assertThrows(IllegalStateException.class, () -> w.pay(510, "x", T));
         assertEquals("Το υπόλοιπο δεν φτάνει: λείπουν 0,10€.", ex.getMessage());
-        assertEquals(500, w.getBalanceCents());   // δεν άλλαξε τίποτα
+        assertEquals(500, w.getBalanceCents());   // nothing changed
         assertTrue(w.canPay(500));
     }
 

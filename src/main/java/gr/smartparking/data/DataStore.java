@@ -18,15 +18,15 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Όλα τα δεδομένα της εφαρμογής, στη μνήμη (δεν υπάρχει βάση δεδομένων).
- * Υπάρχει ένα μόνο αντικείμενο (singleton), που το παίρνεις από παντού με DataStore.get().
+ * All of the application's data, kept in memory (there is no database).
+ * There is a single instance (singleton), available from anywhere via DataStore.get().
  *
- * Κρατάει και την "κατάσταση" της ροής ανάμεσα στις οθόνες:
- *   selectedZone   - η ζώνη που πάτησε ο χρήστης «Κράτηση» στην Αναζήτηση
- *   currentSession - η στάθμευση που τρέχει τώρα (null αν δεν υπάρχει)
- *   history        - οι στάθμευσεις που τελείωσαν
- *   wallet         - υπόλοιπο και κάρτες (αποθηκεύονται σε αρχείο, βλ. WalletFile)
- * Η ενεργή στάθμευση και το ιστορικό αποθηκεύονται κι αυτά σε αρχείο (βλ. ParkingFile).
+ * It also holds the "state" of the flow between screens:
+ *   selectedZone   - the zone the user tapped «Κράτηση» (Book) on in Search
+ *   currentSession - the parking session running right now (null if there is none)
+ *   history        - the parking sessions that have ended
+ *   wallet         - balance and cards (saved to a file, see WalletFile)
+ * The active session and the history are also saved to a file (see ParkingFile).
  */
 public final class DataStore {
 
@@ -49,14 +49,14 @@ public final class DataStore {
     private final ParkingFile parkingFile = ParkingFile.inUserHome();
 
     private DataStore() {
-        // Πραγματικοί δρόμοι με θέσεις επισκεπτών (λευκές γραμμές) του συστήματος
-        // ελεγχόμενης στάθμευσης THESi του Δήμου Θεσσαλονίκης.
-        // Πηγές: thesi.gr/perioxes-efarmogis και η επίσημη λίστα οδών (2017).
-        // Πραγματικοί κανόνες: 1,70 €/ώρα, έως 4 ώρες στον ίδιο τομέα.
-        // Τα λεπτά με τα πόδια, ΑμεΑ και EV είναι ενδεικτικά (προσομοίωση).
-        //    id     μοτίβο               όνομα                            λεπτά μέγ.ώρες €/ώρα ΑμεΑ   EV
+        // Real streets with visitor spaces (white lines) of the City of Thessaloniki's
+        // THESi controlled parking system.
+        // Sources: thesi.gr/perioxes-efarmogis and the official list of streets (2017).
+        // Real rules: €1.70/hour, up to 4 hours in the same sector.
+        // Walking minutes, disabled (ΑμεΑ) and EV spaces are indicative (simulation).
+        //    id     profile              name                             walk  max.h  €/h  disab. EV
 
-        // Α΄ Ζώνη: ιστορικό κέντρο
+        // Zone A: historic centre
         addZone("MIT", Profile.COMMERCIAL, "Μητροπόλεως",                    3, 4, 1.70, true,  false);
         addZone("ERM", Profile.COMMERCIAL, "Ερμού",                          3, 4, 1.70, true,  false);
         addZone("PME", Profile.WATERFRONT, "Παύλου Μελά",                    5, 4, 1.70, false, false);
@@ -78,16 +78,16 @@ public final class DataStore {
         addZone("ADK", Profile.COMMERCIAL, "Αγίου Δημητρίου (κέντρο)",       6, 4, 1.70, true,  false);
         addZone("KOU", Profile.COMMERCIAL, "Κούσκουρα",                      7, 4, 1.70, false, false);
 
-        // Γ΄ Ζώνη: Άνω Πόλη
+        // Zone C: Upper Town (Ano Poli)
         addZone("ADO", Profile.COMMERCIAL, "Αγίου Δημητρίου (Ολυμπιάδος)",  10, 4, 1.70, false, false);
         addZone("KAS", Profile.COMMERCIAL, "Κασσάνδρου",                    10, 4, 1.70, true,  false);
 
-        // Ε΄ Ζώνη: ανατολικά
+        // Zone E: east
         addZone("OLG", Profile.WATERFRONT, "Βασιλίσσης Όλγας",              12, 4, 1.70, true,  true);
         addZone("BGE", Profile.WATERFRONT, "Βασιλέως Γεωργίου",             11, 4, 1.70, true,  false);
         addZone("ZER", Profile.COMMERCIAL, "Στρατηγού Ναπολέοντος Ζέρβα",   12, 4, 1.70, false, false);
 
-        // Νέοι χώροι που πρότεινε ο Δήμος το 2026 (δίπλα στο Μετρό και στο λιμάνι)
+        // New spaces proposed by the municipality in 2026 (next to the Metro and the port)
         addZone("MET", Profile.COMMERCIAL, "Παλαιός Σταθμός (Μετρό)",            9, 4, 1.70, true, true);
         addZone("OKT", Profile.COMMERCIAL, "26ης Οκτωβρίου – Μοναστηρίου",   9, 4, 1.70, false, false);
         addZone("LIM", Profile.WATERFRONT, "Λιμάνι (χώρος P3)",              8, 4, 1.70, true,  true);
@@ -97,9 +97,9 @@ public final class DataStore {
     }
 
     /**
-     * Διαβάζει ενεργή στάθμευση και ιστορικό από το αρχείο. Την πρώτη φορά (δεν υπάρχει αρχείο)
-     * βάζει τις demo στάθμευσεις στο Ιστορικό.
-     * Αν η ενεργή έληξε όσο η εφαρμογή ήταν κλειστή, πηγαίνει κατευθείαν στο Ιστορικό.
+     * Reads the active session and the history from the file. The first time (no file yet)
+     * it puts the demo sessions in the History.
+     * If the active session expired while the app was closed, it goes straight to the History.
      */
     private void loadParkings() {
         ParkingFile.Data data = parkingFile.load(this::findZone);
@@ -129,14 +129,14 @@ public final class DataStore {
         return "APPLE_PAY".equals(kind) ? PaymentMethod.applePay() : PaymentMethod.balance();
     }
 
-    /** Γράφει ενεργή στάθμευση + ιστορικό στο αρχείο. Καλείται μετά από κάθε αλλαγή τους. */
+    /** Writes the active session + history to the file. Called after every change to them. */
     public void saveParkings() {
         PaymentCard card = paymentMethod.getCard();
         parkingFile.save(currentSession, paymentMethod.getKind().name(),
                 card == null ? null : card.getLast4(), history);
     }
 
-    /** «Λήξη στάθμευσης»: η τρέχουσα στάθμευση τελειώνει και μπαίνει στο Ιστορικό (και στο αρχείο). */
+    /** «Λήξη στάθμευσης» (End parking): the current session ends and goes into the History (and the file). */
     public void endCurrentSession() {
         if (currentSession == null) return;
         currentSession.end();
@@ -146,9 +146,9 @@ public final class DataStore {
     }
 
     /**
-     * Διαβάζει το πορτοφόλι από το αρχείο του χρήστη. Την πρώτη φορά (δεν υπάρχει αρχείο)
-     * ξεκινά με μία κάρτα και 5,00€ υπόλοιπο, για να μην είναι άδειο στο demo.
-     * Από εκεί και πέρα κάθε αλλαγή αποθηκεύεται αμέσως.
+     * Reads the wallet from the user's file. The first time (no file yet)
+     * it starts with one card and a €5.00 balance, so that it is not empty in the demo.
+     * From then on every change is saved immediately.
      */
     private void loadWallet() {
         if (!walletFile.loadInto(wallet)) {
@@ -160,8 +160,8 @@ public final class DataStore {
     }
 
     /**
-     * Μερικές προηγούμενες στάθμευσεις, ώστε το Ιστορικό να μην είναι άδειο στο demo
-     * (ίδιες περίπου με το frame «5 Ιστορικό» του Figma). Οι ημερομηνίες είναι σχετικές με σήμερα.
+     * A few past parking sessions, so that the History is not empty in the demo
+     * (roughly the same as the «5 Ιστορικό» frame in Figma). Dates are relative to today.
      */
     private void seedHistory() {
         LocalDate today = LocalDate.now();
@@ -169,7 +169,7 @@ public final class DataStore {
         addPast("KOM", today.minusDays(7), 19, 2);
         addPast("ASO", today.minusDays(8), 9, 2);
         addPast("VEN", today.minusDays(9), 11, 1);
-        addPast("OLG", today.minusDays(45), 17, 3);   // παλιά: φαίνεται μόνο με «Όλες»
+        addPast("OLG", today.minusDays(45), 17, 3);   // old: only shown with the «Όλες» (All) filter
     }
 
     private void addPast(String zoneId, LocalDate day, int startHour, int hours) {
@@ -180,7 +180,7 @@ public final class DataStore {
         history.add(s);
     }
 
-    /** Η ζώνη με αυτό το id, ή null. */
+    /** The zone with this id, or null. */
     public Zone findZone(String id) {
         for (Zone z : zones) {
             if (z.getId().equals(id)) return z;
@@ -206,14 +206,14 @@ public final class DataStore {
     public ParkingSession getCurrentSession() { return currentSession; }
     public void setCurrentSession(ParkingSession session) { this.currentSession = session; }
 
-    /** Ο τρόπος πληρωμής που διάλεξε ο χρήστης στην Κράτηση (φαίνεται στη Σύνοψη). */
+    /** The payment method the user chose in Booking (shown in the Summary). */
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
     public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
 
     public Wallet getWallet() { return wallet; }
 
     /**
-     * Όλοι οι τρόποι πληρωμής για μια στάθμευση: πρώτα το υπόλοιπο, μετά οι κάρτες, τέλος Apple Pay.
+     * All payment methods for a parking session: balance first, then the cards, then Apple Pay.
      */
     public List<PaymentMethod> getPaymentMethods() {
         List<PaymentMethod> list = new ArrayList<>();
@@ -224,19 +224,19 @@ public final class DataStore {
     }
 
     /**
-     * Πληρώνει τη στάθμευση με τον τρόπο που διάλεξε ο χρήστης.
-     * Με υπόλοιπο: αφαιρείται από το πορτοφόλι (IllegalStateException αν δεν φτάνει).
-     * Με κάρτα ή Apple Pay: προσομοίωση, δεν αλλάζει το υπόλοιπο.
+     * Pays for the parking session with the method the user chose.
+     * With balance: deducted from the wallet (IllegalStateException if it is not enough).
+     * With a card or Apple Pay: simulated, the balance does not change.
      */
     public void payForCurrentSession() {
         if (paymentMethod.getKind() == PaymentMethod.Kind.BALANCE) {
             wallet.pay(Money.toCents(currentSession.getCost()),
                     "Στάθμευση " + currentSession.getZone().getName(), LocalDateTime.now());
         }
-        saveParkings();   // από εδώ και πέρα η στάθμευση είναι ενεργή και πρέπει να "επιζήσει" ένα κλείσιμο
+        saveParkings();   // from here on the session is active and must "survive" the app being closed
     }
 
-    /** Πληρώνει την παράταση της τρέχουσας στάθμευσης, με τον ίδιο τρόπο πληρωμής που διάλεξε στην Κράτηση. */
+    /** Pays for extending the current session, with the same payment method chosen in Booking. */
     public void payForExtension(int extraHours) {
         if (paymentMethod.getKind() == PaymentMethod.Kind.BALANCE) {
             wallet.pay(Money.toCents(extraHours * currentSession.getZone().getPricePerHour()),

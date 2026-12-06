@@ -6,19 +6,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Έλεγχος των στοιχείων μιας νέας κάρτας (προσομοίωση: δεν γίνεται πραγματική χρέωση).
- * Ίδια λογική με τον PlateValidator: κάθε validateX επιστρέφει null αν είναι σωστό,
- * αλλιώς ένα μήνυμα που λέει τι φταίει και πώς διορθώνεται (Nielsen: βοήθεια στην ανάκαμψη από λάθη).
+ * Validation of a new card's details (simulation: no real charge is made).
+ * Same approach as PlateValidator: each validateX returns null if the input is valid,
+ * otherwise a message saying what is wrong and how to fix it (Nielsen: help users recover from errors).
  *
- * Ο αριθμός ελέγχεται και με τον αλγόριθμο Luhn, που χρησιμοποιούν όλες οι κάρτες:
- * πιάνει σχεδόν κάθε λάθος ενός ψηφίου ή αντιμετάθεση δύο γειτονικών ψηφίων.
- * Κάρτα για δοκιμή: 4242 4242 4242 4242.
+ * The number is also checked with the Luhn algorithm, which all cards use:
+ * it catches almost every single-digit typo or swap of two adjacent digits.
+ * Test card: 4242 4242 4242 4242.
  */
 public final class CardValidator {
 
     public static final String MSG_NUMBER_EMPTY = "Γράψε τον αριθμό της κάρτας.";
     public static final String MSG_NUMBER_DIGITS = "Ο αριθμός της κάρτας έχει μόνο ψηφία.";
-    /** Χρήση: String.format(MSG_NUMBER_LENGTH, "Visa", 16) */
+    /** Usage: String.format(MSG_NUMBER_LENGTH, "Visa", 16) */
     public static final String MSG_NUMBER_LENGTH = "Η κάρτα %s έχει %d ψηφία.";
     public static final String MSG_NUMBER_LENGTH_OTHER = "Ο αριθμός της κάρτας έχει 12 έως 19 ψηφία.";
     public static final String MSG_NUMBER_INVALID =
@@ -34,7 +34,7 @@ public final class CardValidator {
     public static final String MSG_EXPIRY_FAR = "Η λήξη είναι πολύ μακριά. Έλεγξε το έτος.";
 
     public static final String MSG_CVV_EMPTY = "Γράψε το CVV (τα ψηφία στο πίσω μέρος της κάρτας).";
-    /** Χρήση: String.format(MSG_CVV_LENGTH, 3) */
+    /** Usage: String.format(MSG_CVV_LENGTH, 3) */
     public static final String MSG_CVV_LENGTH = "Το CVV έχει %d ψηφία.";
 
     private static final Pattern EXPIRY = Pattern.compile("(\\d{2})\\s*/?\\s*(\\d{2})");
@@ -43,7 +43,7 @@ public final class CardValidator {
 
     private CardValidator() { }
 
-    /** Αφαιρεί κενά και παύλες: "4242 4242-4242" -> "424242424242". */
+    /** Removes spaces and dashes: "4242 4242-4242" -> "424242424242". */
     public static String digitsOf(String number) {
         return number == null ? "" : number.replaceAll("[\\s-]", "");
     }
@@ -69,7 +69,7 @@ public final class CardValidator {
         return null;
     }
 
-    /** Η κάρτα ισχύει ως το τέλος του μήνα λήξης: λήξη 12/26 είναι εντάξει όλο τον Δεκέμβριο του 2026. */
+    /** A card is valid until the end of its expiry month: expiry 12/26 is fine for all of December 2026. */
     public static String validateExpiry(String expiry, YearMonth now) {
         String e = expiry == null ? "" : expiry.trim();
         if (e.isEmpty()) return MSG_EXPIRY_EMPTY;
@@ -83,7 +83,7 @@ public final class CardValidator {
         return null;
     }
 
-    /** Το CVV έχει 4 ψηφία στην American Express και 3 σε όλες τις άλλες. */
+    /** The CVV has 4 digits on American Express and 3 on all other cards. */
     public static String validateCvv(String cvv, String number) {
         String c = cvv == null ? "" : cvv.trim();
         if (c.isEmpty()) return MSG_CVV_EMPTY;
@@ -92,14 +92,14 @@ public final class CardValidator {
         return null;
     }
 
-    /** Μετατρέπει "08/28" σε YearMonth. Καλείται μόνο αφού το validateExpiry είπε ότι είναι σωστό. */
+    /** Converts "08/28" to a YearMonth. Only called after validateExpiry has said it is valid. */
     public static YearMonth parseExpiry(String expiry) {
         Matcher m = EXPIRY.matcher(expiry.trim());
         if (!m.matches()) throw new IllegalArgumentException(expiry);
         return YearMonth.of(2000 + Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1)));
     }
 
-    /** Φτιάχνει την κάρτα που θα αποθηκευτεί (χωρίς ολόκληρο τον αριθμό και χωρίς CVV). */
+    /** Builds the card to be saved (without the full number and without the CVV). */
     public static PaymentCard toCard(String number, String expiry, String holder) {
         String digits = digitsOf(number);
         return new PaymentCard(CardBrand.detect(digits), digits.substring(digits.length() - 4),
@@ -107,8 +107,8 @@ public final class CardValidator {
     }
 
     /**
-     * Αλγόριθμος Luhn: από δεξιά προς τα αριστερά, κάθε δεύτερο ψηφίο διπλασιάζεται
-     * (αν βγει > 9 αφαιρούμε 9). Ο αριθμός είναι έγκυρος αν το άθροισμα διαιρείται με το 10.
+     * Luhn algorithm: from right to left, every second digit is doubled
+     * (if the result is > 9 we subtract 9). The number is valid if the sum is divisible by 10.
      */
     public static boolean luhn(String digits) {
         int sum = 0;

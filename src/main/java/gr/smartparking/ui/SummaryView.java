@@ -17,12 +17,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Οθόνη 3: Σύνοψη (Figma frame «3 Σύνοψη»).
+ * Screen 3: Summary (Figma frame «3 Σύνοψη»).
  *
- * Δείχνει την κράτηση που ετοίμασε η οθόνη Κράτησης (DataStore.getCurrentSession())
- * ώστε ο χρήστης να την ελέγξει ΠΡΙΝ πληρώσει (πρόληψη λαθών, Nielsen).
- * «← Αλλαγή» γυρίζει στη φόρμα, «Επιβεβαίωση και πληρωμή» ξεκινά τη στάθμευση.
- * Χωρίς κάτω μπάρα, όπως η Κράτηση: είναι βήμα μιας εστιασμένης εργασίας.
+ * Shows the booking prepared by the Booking screen (DataStore.getCurrentSession())
+ * so the user can check it BEFORE paying (error prevention, Nielsen).
+ * «← Αλλαγή» (Change) goes back to the form, «Επιβεβαίωση και πληρωμή» (Confirm and pay) starts the session.
+ * No bottom bar, like Booking: it is a step of a focused task.
  */
 public final class SummaryView {
 
@@ -46,7 +46,7 @@ public final class SummaryView {
         root.setPadding(new Insets(28, 16, 24, 16));
         root.getStyleClass().add("screen");
 
-        // Αν κάποιος φτάσει εδώ χωρίς κράτηση (δεν θα έπρεπε), δεν κρασάρουμε.
+        // If someone gets here without a booking (they shouldn't), we don't crash.
         if (session == null) {
             Label none = new Label("Δεν υπάρχει κράτηση για έλεγχο. Διάλεξε πρώτα ζώνη από την Αναζήτηση.");
             none.setWrapText(true);
@@ -59,7 +59,7 @@ public final class SummaryView {
             return root;
         }
 
-        // --- Κάρτα σύνοψης: γραμμές "ετικέτα ... τιμή" ---
+        // --- Summary card: "label ... value" rows ---
         VBox card = new VBox(12,
                 row("Θέση", session.getZone().getName()),
                 row("Πινακίδα", session.getPlate()),
@@ -88,7 +88,7 @@ public final class SummaryView {
         card.getChildren().addAll(divider, totalRow);
         card.getStyleClass().add("summary-card");
 
-        // --- Υπόδειξη: τι μπορεί να κάνει μετά (ορατότητα επιλογών) ---
+        // --- Hint: what the user can do next (visibility of options) ---
         Label hint = new Label("Μπορείς να παρατείνεις αργότερα από την οθόνη «Ενεργή», έως το όριο των "
                 + session.getZone().getMaxHours() + " ωρών της ζώνης.");
         hint.setWrapText(true);
@@ -100,13 +100,13 @@ public final class SummaryView {
         Button confirm = new Button("Επιβεβαίωση και πληρωμή");
         confirm.getStyleClass().add("primary");
         confirm.setMaxWidth(Double.MAX_VALUE);
-        confirm.setDefaultButton(true);   // Enter = επιβεβαίωση
+        confirm.setDefaultButton(true);   // Enter = confirm
         Label payError = new Label();
         payError.setWrapText(true);
         payError.getStyleClass().add("error-text");
         payError.setManaged(false);
         confirm.setOnAction(e -> {
-            // Apple Pay: προσομοίωση του παραθύρου επιβεβαίωσης του κινητού
+            // Apple Pay: simulation of the phone's confirmation sheet
             if (method.getKind() == PaymentMethod.Kind.APPLE_PAY && !ConfirmDialog.show(confirm,
                     "Apple Pay",
                     "Πληρωμή " + Money.format(Money.toCents(session.getCost())) + " για στάθμευση στη ζώνη "
@@ -117,7 +117,7 @@ public final class SummaryView {
             try {
                 store.payForCurrentSession();
                 Navigator.goTo(Screen.ACTIVE);
-            } catch (IllegalStateException ex) {   // υπόλοιπο που δεν φτάνει
+            } catch (IllegalStateException ex) {   // balance not enough
                 payError.setText(ex.getMessage() + " Πάτησε «Αλλαγή» και διάλεξε άλλο τρόπο πληρωμής.");
                 payError.setManaged(true);
             }
@@ -127,7 +127,7 @@ public final class SummaryView {
         return root;
     }
 
-    /** Μία γραμμή της κάρτας: αριστερά η ετικέτα (γκρι), δεξιά η τιμή (έντονα). */
+    /** One row of the card: label on the left (grey), value on the right (bold). */
     private static HBox row(String label, String value) {
         Label l = new Label(label);
         l.getStyleClass().add("label-secondary-body");

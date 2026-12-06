@@ -15,11 +15,11 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 /**
- * ΔΙΚΟ ΣΟΥ ΚΟΜΜΑΤΙ: η λογική της οθόνης Κράτησης (booking.fxml).
+ * YOUR PART: the logic of the Booking screen (booking.fxml).
  *
- * Τα πεδία παρακάτω είναι ήδη συνδεδεμένα με τα fx:id του booking.fxml
- * (ίδια ονόματα = το FXMLLoader τα γεμίζει μόνο του). Γράψε το σώμα όπου λέει TODO.
- * Οδηγίες βήμα-βήμα: μήνυμα της Πέμπτης 3/12, «Μέρος Β», βήματα 9-13.
+ * The fields below are already bound to the fx:ids in booking.fxml
+ * (same names = FXMLLoader fills them in automatically). Write the body where it says TODO.
+ * Step-by-step instructions: Thursday 3/12 message, «Part B», steps 9-13.
  */
 public class BookingController {
 
@@ -35,13 +35,13 @@ public class BookingController {
     @FXML private Label paymentInfoLabel;
     @FXML private Button topUpLink;
 
-    // Ό,τι είχε γράψει ο χρήστης πριν πάει στο Πορτοφόλι για φόρτιση, ώστε να μη χαθεί
+    // Whatever the user had typed before going to the Wallet to top up, so it is not lost
     private static Zone savedZone;
     private static String savedPlate;
     private static int savedHours;
     @FXML private Label costLabel;
 
-    /** Καλείται αυτόματα μόλις φορτωθεί το booking.fxml. */
+    /** Called automatically as soon as booking.fxml is loaded. */
     @FXML
     private void initialize() {
 
@@ -51,14 +51,14 @@ public class BookingController {
         zoneInfoLabel.setText(String.format(Locale.forLanguageTag("el-GR"),
                 "Έως %d ώρες · %.2f€/ώρα", zone.getMaxHours(), zone.getPricePerHour()));
 
-        // Τρόποι πληρωμής από το Πορτοφόλι: υπόλοιπο, οι κάρτες του χρήστη, Apple Pay.
-        // Προεπιλογή: ό,τι διάλεξε την τελευταία φορά (π.χ. όταν γυρίζει από τη Σύνοψη με «Αλλαγή»).
+        // Payment methods from the Wallet: balance, the user's cards, Apple Pay.
+        // Default: whatever was chosen last time (e.g. when coming back from Summary via «Αλλαγή»).
         paymentBox.getItems().addAll(DataStore.get().getPaymentMethods());
         selectLastUsedPayment();
         paymentBox.valueProperty().addListener((obs, oldV, newV) -> updatePaymentInfo());
 
         oneHourButton.setSelected(true);
-        if (zone == savedZone) {   // γύρισε από το Πορτοφόλι: επαναφορά της φόρμας
+        if (zone == savedZone) {   // came back from the Wallet: restore the form
             plateField.setText(savedPlate);
             (savedHours == 3 ? threeHoursButton : savedHours == 2 ? twoHoursButton : oneHourButton).setSelected(true);
         }
@@ -68,12 +68,12 @@ public class BookingController {
 
         durationGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
             if (newT == null) {
-                oldT.setSelected(true);   // να μην μένει καμία επιλογή αν ξαναπατηθεί το ίδιο
+                oldT.setSelected(true);   // so that clicking the same one again does not leave nothing selected
             }
             updateCost();
             updatePaymentInfo();
         });
-        updateCost(); // αρχική τιμή
+        updateCost(); // initial value
         updatePaymentInfo();
     }
 
@@ -94,7 +94,7 @@ public class BookingController {
         return Money.toCents(selectedHours() * DataStore.get().getSelectedZone().getPricePerHour());
     }
 
-    /** Αν πληρώνει με υπόλοιπο: δείχνει πόσο έχει, ή με κόκκινο πόσα λείπουν (πριν πατήσει Συνέχεια). */
+    /** If paying by balance: shows how much is available, or in red how much is missing (before tapping Continue). */
     private void updatePaymentInfo() {
         PaymentMethod method = paymentBox.getValue();
         boolean balance = method != null && method.getKind() == PaymentMethod.Kind.BALANCE;
@@ -110,7 +110,7 @@ public class BookingController {
             paymentInfoLabel.setText("Το υπόλοιπό σου είναι " + Money.format(have) + " και λείπουν "
                     + Money.format(missing) + ". Φόρτισε το υπόλοιπο ή διάλεξε κάρτα.");
             paymentInfoLabel.getStyleClass().setAll("label", "error-text");
-            topUpLink.setVisible(true);   // λύση ακριβώς δίπλα στο πρόβλημα
+            topUpLink.setVisible(true);   // the fix right next to the problem
             topUpLink.setManaged(true);
         } else {
             paymentInfoLabel.setText("Διαθέσιμο υπόλοιπο: " + Money.format(have));
@@ -131,13 +131,13 @@ public class BookingController {
         costLabel.setText(String.format(Locale.forLanguageTag("el-GR"), "%.2f€", cost));
     }
 
-    /** «Συνέχεια». */
+    /** «Συνέχεια» (Continue). */
     @FXML
     private void onContinue() {
         String error = PlateValidator.validate(plateField.getText());
 
         if (error != null) {
-            // Λάθος πινακίδα: κόκκινο πλαίσιο και μήνυμα
+            // Invalid plate: red border and message
             if (!plateField.getStyleClass().contains("error")) {
                 plateField.getStyleClass().add("error");
             }
@@ -147,7 +147,7 @@ public class BookingController {
             return;
         }
 
-        // Με υπόλοιπο που δεν φτάνει δεν προχωράμε (το μήνυμα φαίνεται ήδη κάτω από την πληρωμή)
+        // With an insufficient balance we don't proceed (the message is already shown below the payment)
         PaymentMethod method = paymentBox.getValue();
         if (method.getKind() == PaymentMethod.Kind.BALANCE
                 && !DataStore.get().getWallet().canPay(costCents())) {
@@ -155,7 +155,7 @@ public class BookingController {
             return;
         }
 
-        // Σωστή πινακίδα: φτιάχνουμε τη στάθμευση και πάμε στη Σύνοψη
+        // Valid plate: create the parking session and go to Summary
         Zone zone = DataStore.get().getSelectedZone();
         String plate = PlateValidator.normalize(plateField.getText());
         ParkingSession session = new ParkingSession(zone, plate, selectedHours(), LocalDateTime.now());
@@ -165,7 +165,7 @@ public class BookingController {
         Navigator.goTo(Screen.SUMMARY);
     }
 
-    /** «Φόρτιση υπολοίπου →»: κρατά τη φόρμα και ανοίγει το Πορτοφόλι. */
+    /** «Φόρτιση υπολοίπου →» (Top up balance): keeps the form and opens the Wallet. */
     @FXML
     private void onTopUp() {
         savedZone = DataStore.get().getSelectedZone();
@@ -175,7 +175,7 @@ public class BookingController {
         WalletView.open(Screen.BOOKING);
     }
 
-    /** «← Πίσω». */
+    /** «← Πίσω» (Back). */
     @FXML
     private void onBack() {
         Navigator.goTo(Screen.SEARCH);

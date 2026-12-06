@@ -22,13 +22,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Οθόνη 1: Αναζήτηση (Figma frame «1 Αναζήτηση»).
+ * Screen 1: Search (Figma frame «1 Αναζήτηση»).
  *
- * Πάνω: φίλτρα (ζώνη/οδός, ημέρα, ώρα άφιξης, θέση ΑμεΑ, φόρτιση EV).
- * Κάτω: κάρτες ζωνών ταξινομημένες από την καλύτερη πιθανότητα να βρεις θέση.
- * Η λίστα ξαναχτίζεται ΑΜΕΣΩΣ σε κάθε αλλαγή φίλτρου (άμεση ανατροφοδότηση, χωρίς κουμπί «Αναζήτηση»).
+ * Top: filters (zone/street, day, arrival time, disabled (ΑμεΑ) space, EV charging).
+ * Bottom: zone cards sorted by the best chance of finding a space.
+ * The list is rebuilt IMMEDIATELY on every filter change (instant feedback, no «Αναζήτηση» (Search) button).
  *
- * Φτιάχνεται από κώδικα (όχι FXML), γιατί οι κάρτες είναι δυναμικές: τόσες όσες οι ζώνες που ταιριάζουν.
+ * Built in code (not FXML), because the cards are dynamic: as many as the matching zones.
  */
 public final class SearchView {
 
@@ -36,7 +36,7 @@ public final class SearchView {
     private static final int FIRST_HOUR = 7;
     private static final int LAST_HOUR = 23;
 
-    // Τα φίλτρα θυμούνται την τελευταία επιλογή όταν ο χρήστης επιστρέφει στην οθόνη.
+    // The filters remember the last selection when the user returns to the screen.
     private static String lastText = "";
     private static DayOfWeek lastDay;
     private static Integer lastHour;
@@ -53,16 +53,16 @@ public final class SearchView {
 
     private SearchView() { }
 
-    /** Μικρό εικονίδιο κάρτας (ορθογώνιο με λωρίδα), ζωγραφισμένο με SVG ώστε να φαίνεται ίδιο σε Mac και Windows. */
+    /** Small card icon (rectangle with a stripe), drawn with SVG so it looks the same on Mac and Windows. */
     private static javafx.scene.shape.SVGPath cardIcon() {
         javafx.scene.shape.SVGPath icon = new javafx.scene.shape.SVGPath();
         icon.setContent("M1 3 h20 v14 h-20 z M1 6 h20 v3 h-20 z");
-        icon.setFillRule(javafx.scene.shape.FillRule.EVEN_ODD);   // η λωρίδα μένει "τρύπα"
+        icon.setFillRule(javafx.scene.shape.FillRule.EVEN_ODD);   // the stripe stays a "hole"
         icon.getStyleClass().add("balance-icon");
         return icon;
     }
 
-    /** Καλείται από τον Navigator. */
+    /** Called by the Navigator. */
     public static Parent create() {
         return new SearchView().build();
     }
@@ -71,12 +71,12 @@ public final class SearchView {
         Label title = new Label("Βρες θέση");
         title.getStyleClass().add("title");
 
-        // --- Ζώνη ή οδός ---
+        // --- Zone or street ---
         searchField.setPromptText("π.χ. Μητροπόλεως");
         searchField.setText(lastText);
         VBox searchGroup = field("Ζώνη ή οδός", searchField);
 
-        // --- Ημέρα και ώρα άφιξης (προεπιλογή: σήμερα, την επόμενη ώρα) ---
+        // --- Day and arrival time (default: today, the next hour) ---
         LocalDateTime now = LocalDateTime.now();
         dayBox.getItems().addAll(DayOfWeek.values());
         dayBox.setConverter(new javafx.util.StringConverter<>() {
@@ -103,12 +103,12 @@ public final class SearchView {
         dayGroup.setPrefWidth(171);
         hourGroup.setPrefWidth(171);
 
-        // --- Επιπλέον φίλτρα (Περσόνα Ελένη: θέση ΑμεΑ / φόρτιση ηλεκτρικού) ---
+        // --- Extra filters (persona Eleni: disabled (ΑμεΑ) space / electric car charging) ---
         disabledBox.setSelected(lastDisabled);
         evBox.setSelected(lastEv);
         HBox extras = new HBox(24, disabledBox, evBox);
 
-        // Υπόλοιπο πάνω δεξιά: φαίνεται πάντα (ορατότητα κατάστασης) και ανοίγει το Πορτοφόλι
+        // Balance at the top right: always visible (visibility of system status) and opens the Wallet
         Button balance = new Button(Money.format(DataStore.get().getWallet().getBalanceCents()));
         balance.setGraphic(cardIcon());
         balance.setGraphicTextGap(8);
@@ -126,7 +126,7 @@ public final class SearchView {
         header.setPadding(new Insets(24, 16, 12, 16));
         header.getStyleClass().add("search-header");
 
-        // --- Αποτελέσματα (με scroll) ---
+        // --- Results (scrollable) ---
         resultsTitle.getStyleClass().add("section-title");
         VBox results = new VBox(12, resultsTitle, cards);
         results.setPadding(new Insets(12, 16, 24, 16));
@@ -135,7 +135,7 @@ public final class SearchView {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.getStyleClass().add("results-scroll");
 
-        // Κάθε αλλαγή φίλτρου ξαναχτίζει τη λίστα.
+        // Every filter change rebuilds the list.
         searchField.textProperty().addListener((obs, oldV, newV) -> refresh());
         dayBox.valueProperty().addListener((obs, oldV, newV) -> refresh());
         hourBox.valueProperty().addListener((obs, oldV, newV) -> refresh());
@@ -150,13 +150,13 @@ public final class SearchView {
         return root;
     }
 
-    /** Φιλτράρει, ταξινομεί και ξαναχτίζει τις κάρτες. */
+    /** Filters, sorts and rebuilds the cards. */
     private void refresh() {
         DayOfWeek day = dayBox.getValue();
         int hour = hourBox.getValue();
         rememberFilters();
 
-        // Στα ελληνικά τα κεφαλαία γράφονται χωρίς τόνους: "ΠΡΟΒΛΕΨΗ ΓΙΑ ΤΡΙΤΗ 14:00".
+        // In Greek, capitals are written without accents: "ΠΡΟΒΛΕΨΗ ΓΙΑ ΤΡΙΤΗ 14:00".
         resultsTitle.setText(simplify("Πρόβλεψη για " + dayName(day) + " " + String.format("%02d:00", hour))
                 .toUpperCase(GREEK));
 
@@ -184,7 +184,7 @@ public final class SearchView {
         }
     }
 
-    /** Μία κάρτα ζώνης (Figma component «ZoneCard»). */
+    /** One zone card (Figma component «ZoneCard»). */
     private Parent card(Zone zone, int percent) {
         ForecastLevel level = ForecastLevel.of(percent);
 
@@ -197,8 +197,8 @@ public final class SearchView {
         HBox top = new HBox(name, spacer, walk);
         top.setAlignment(Pos.CENTER_LEFT);
 
-        // Μπάρα + ποσοστό. Το χρώμα (πράσινο/πορτοκαλί/κόκκινο) δεν είναι η μόνη ένδειξη:
-        // υπάρχει και αριθμός και κείμενο, για χρήστες με αχρωματοψία.
+        // Bar + percentage. Colour (green/orange/red) is not the only cue:
+        // there is also a number and text, for colour-blind users.
         ProgressBar bar = new ProgressBar(percent / 100.0);
         bar.getStyleClass().add("bar-" + level.name().toLowerCase());
         bar.setMaxWidth(Double.MAX_VALUE);
@@ -248,13 +248,13 @@ public final class SearchView {
         return new VBox(6, label, control);
     }
 
-    /** "Τρίτη" αντί για TUESDAY. */
+    /** "Τρίτη" instead of TUESDAY. */
     private static String dayName(DayOfWeek day) {
         String s = day.getDisplayName(TextStyle.FULL_STANDALONE, GREEK);
         return s.substring(0, 1).toUpperCase(GREEK) + s.substring(1);
     }
 
-    /** Πεζά και χωρίς τόνους, ώστε "μητροπολεως" να βρίσκει "Μητροπόλεως". */
+    /** Lowercase and without accents, so that "μητροπολεως" finds "Μητροπόλεως". */
     private static String simplify(String s) {
         if (s == null) return "";
         String noAccents = Normalizer.normalize(s.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");

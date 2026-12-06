@@ -15,15 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Αποθηκεύει το πορτοφόλι σε αρχείο κειμένου στον φάκελο του χρήστη του υπολογιστή:
- *     ~/.smartparking/wallet.tsv   (Windows: C:\Users\όνομα\.smartparking\wallet.tsv)
- * Κάθε χρήστης του υπολογιστή έχει δικό του αρχείο, άρα και δικό του υπόλοιπο και κάρτες.
+ * Saves the wallet to a text file in the computer user's home folder:
+ *     ~/.smartparking/wallet.tsv   (Windows: C:\Users\name\.smartparking\wallet.tsv)
+ * Each user of the computer has their own file, and therefore their own balance and cards.
  *
- * Μία εγγραφή ανά γραμμή, πεδία χωρισμένα με TAB:
+ * One record per line, fields separated by TAB:
  *     balance   1250
  *     card      VISA   4242   2028-08   N. PAPADOPOULOS
  *     tx        2026-12-05T16:00   500   Φόρτιση με Apple Pay
- * Δεν αποθηκεύεται ποτέ ολόκληρος ο αριθμός κάρτας ούτε το CVV (βλ. PaymentCard).
+ * The full card number and the CVV are never stored (see PaymentCard).
  */
 public final class WalletFile {
 
@@ -35,7 +35,7 @@ public final class WalletFile {
         this.path = path;
     }
 
-    /** Το προεπιλεγμένο αρχείο στον φάκελο του χρήστη. */
+    /** The default file in the user's home folder. */
     public static WalletFile inUserHome() {
         return new WalletFile(Path.of(System.getProperty("user.home"), ".smartparking", "wallet.tsv"));
     }
@@ -44,7 +44,7 @@ public final class WalletFile {
         return Files.exists(path);
     }
 
-    /** Γεμίζει το wallet από το αρχείο. Επιστρέφει false αν το αρχείο δεν υπάρχει ή δεν διαβάστηκε. */
+    /** Fills the wallet from the file. Returns false if the file does not exist or could not be read. */
     public boolean loadInto(Wallet wallet) {
         if (!exists()) return false;
         try {
@@ -59,13 +59,13 @@ public final class WalletFile {
                             YearMonth.parse(f[3]), f[4]));
                     case "tx" -> transactions.add(new WalletTransaction(LocalDateTime.parse(f[1]),
                             Long.parseLong(f[2]), f[3]));
-                    default -> { }   // άγνωστη ή κενή γραμμή: την προσπερνάμε
+                    default -> { }   // unknown or empty line: skip it
                 }
             }
             wallet.restore(balance, cards, transactions);
             return true;
         } catch (IOException | RuntimeException e) {
-            // Χαλασμένο αρχείο: η εφαρμογή συνεχίζει με νέο πορτοφόλι αντί να κρασάρει.
+            // Corrupted file: the app carries on with a new wallet instead of crashing.
             System.err.println("Δεν διαβάστηκε το " + path + ": " + e);
             return false;
         }
@@ -90,7 +90,7 @@ public final class WalletFile {
         }
     }
 
-    /** Ένα TAB ή νέα γραμμή μέσα σε κείμενο θα χάλαγε τη μορφή του αρχείου. */
+    /** A TAB or newline inside text would break the file format. */
     private static String clean(String s) {
         return s.replaceAll("[\\t\\r\\n]", " ");
     }

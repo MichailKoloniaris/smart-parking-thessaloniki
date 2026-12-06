@@ -4,11 +4,11 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Μια αποθηκευμένη κάρτα πληρωμής.
+ * A saved payment card.
  *
- * Όπως στις πραγματικές εφαρμογές, ΔΕΝ κρατάμε ολόκληρο τον αριθμό ούτε το CVV:
- * μόνο το είδος, τα 4 τελευταία ψηφία, τη λήξη και το όνομα. Αρκούν για να τη δείξουμε
- * («Visa •••• 4242») και δεν υπάρχει κίνδυνος αν κάποιος διαβάσει το αρχείο αποθήκευσης.
+ * As in real apps, we do NOT keep the full number or the CVV:
+ * only the brand, the last 4 digits, the expiry date and the name. That is enough to display it
+ * («Visa •••• 4242») and there is no risk if someone reads the save file.
  */
 public final class PaymentCard {
 
@@ -31,17 +31,17 @@ public final class PaymentCard {
     public YearMonth getExpiry() { return expiry; }
     public String getHolder() { return holder; }
 
-    /** π.χ. "Visa •••• 4242" */
+    /** e.g. "Visa •••• 4242" */
     public String getLabel() {
         return brand.displayName() + " •••• " + last4;
     }
 
-    /** π.χ. "08/28" */
+    /** e.g. "08/28" */
     public String getExpiryText() {
         return expiry.format(EXPIRY);
     }
 
-    /** Ίδια κάρτα = ίδιο είδος, ίδια 4 τελευταία ψηφία και ίδια λήξη. */
+    /** Same card = same brand, same last 4 digits and same expiry date. */
     public boolean sameAs(PaymentCard other) {
         return brand == other.brand && last4.equals(other.last4) && expiry.equals(other.expiry);
     }
